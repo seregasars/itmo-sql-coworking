@@ -25,10 +25,11 @@
 │   ├── 02_constraints.sql  — позитивные и негативные тесты всех ограничений
 │   └── 03_sql_vs_nosql.sql — одни и те же запросы в реляционной и документной модели
 ├── scripts/
-│   └── check_env.sh        — проверка окружения: compose, healthy, схема, psql, Adminer
+│   ├── check_env.sh        — проверка окружения: compose, healthy, схема, psql, Adminer
+│   └── er_diagram.py       — генерирует docs/er.svg
 └── docs/
     ├── requirements.md     — анализ требований
-    ├── er.md               — ER-диаграмма (Mermaid, crow's foot)
+    ├── er.md, er.svg       — ER-диаграмма (crow's foot) и как её читать
     ├── sql-vs-nosql.md     — подробное сравнение SQL и документной модели
     └── logs/               — логи выполнения скриптов
 ```

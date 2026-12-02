@@ -1,99 +1,44 @@
 # ER-диаграмма: коворкинг
 
-Нотация — crow's foot (Mermaid `erDiagram`, GitHub рисует её прямо в браузере).
+![ER-диаграмма в нотации crow's foot](er.svg)
 
-| Обозначение | Смысл |
-|---|---|
-| `\|\|` | ровно один (обязательно) |
-| `o\|` | ноль или один (необязательно) |
-| `o{` | ноль или много |
-| `\|{` | один или много |
-| `PK` / `FK` / `UK` | первичный / внешний / альтернативный (уникальный) ключ |
+## Как читать диаграмму
 
-```mermaid
-erDiagram
-    app_user |o--o{ app_user      : "пригласил (referred_by)"
-    app_user ||--o{ booking       : "делает"
-    location ||--o{ room          : "содержит"
-    room     ||--o{ booking       : "бронируется"
-    room     ||--o{ room_amenity  : "оснащена"
-    amenity  ||--o{ room_amenity  : "стоит в"
-    booking  ||--o{ payment       : "оплачивается"
-    booking  ||--o{ booking_event : "журнал (идентифицирующая)"
+- **Каждая таблица** — сущность: в шапке имя таблицы и что это по-русски, ниже — атрибуты.
+- **Каждая строка** — атрибут: слева значки ключей, по центру имя, справа тип.
+  - <kbd>PK</kbd> — первичный ключ (имя выделено жирным);
+  - <kbd>FK</kbd> — внешний ключ, от этой строки идёт линия связи;
+  - <kbd>UK</kbd> — альтернативный (уникальный) ключ;
+  - имя курсивом и `?` у типа — поле необязательное (может быть `NULL`).
+- **Линия связи** идёт от строки внешнего ключа к строке первичного ключа, на который он
+  ссылается. Например, `booking.room_id` → `room.room_id`. Подпись на линии — смысл связи.
+- **Значки на концах линии** (crow's foot) показывают, сколько экземпляров сущности
+  с этой стороны участвует в связи:
+  - `||` — ровно один (обязательно);
+  - `o|` — ноль или один;
+  - `o<` («воронья лапка» с кружком) — ноль или много.
+- **Сплошная линия** — идентифицирующая связь (FK входит в PK дочерней таблицы),
+  **пунктир** — неидентифицирующая.
+- **Двойная рамка** — слабая сущность (`booking_event`).
+- Под таблицей мелким шрифтом — составные ключи и особые ограничения.
 
-    app_user {
-        bigint      user_id     PK
-        text        email       UK "уникален без учёта регистра"
-        text        full_name
-        text        phone          "необязателен, один основной"
-        text        role           "member | manager | admin"
-        bigint      referred_by FK "рекурсивная связь, NULL = пришёл сам"
-        timestamptz created_at
-    }
-    location {
-        bigint location_id PK
-        text   name        UK
-        text   address
-    }
-    room {
-        bigint  room_id        PK
-        bigint  location_id    FK "UK вместе с code"
-        text    code              "UK вместе с location_id"
-        text    kind              "desk | meeting | office"
-        int     capacity          "> 0; у desk = 1"
-        numeric price_per_hour    ">= 0"
-        boolean is_active
-    }
-    amenity {
-        bigint amenity_id PK
-        text   name       UK
-    }
-    room_amenity {
-        bigint room_id    PK, FK
-        bigint amenity_id PK, FK
-        int    quantity      "> 0"
-    }
-    booking {
-        bigint      booking_id   PK
-        bigint      room_id      FK
-        bigint      user_id      FK
-        timestamptz starts_at       "интервал [starts_at, ends_at)"
-        timestamptz ends_at
-        int         attendees       "> 0"
-        text        status          "pending | confirmed | cancelled | expired | completed"
-        numeric     total_price
-        timestamptz created_at
-        timestamptz cancelled_at    "заполнено <=> status = cancelled"
-    }
-    payment {
-        bigint      payment_id      PK
-        bigint      booking_id      FK
-        numeric     amount             "> 0"
-        text        status             "pending | succeeded | failed | refunded"
-        text        provider_txn_id UK
-        timestamptz created_at
-        timestamptz paid_at
-    }
-    booking_event {
-        bigint      booking_id PK, FK
-        int         event_no   PK     "номер события внутри брони"
-        text        event_type
-        jsonb       payload           "детали события"
-        timestamptz created_at
-    }
-```
+Пример: линия `booking.user_id` → `app_user.user_id`. У `app_user` стоит `||` — у брони
+ровно один владелец. У `booking` стоит `o<` — у пользователя ноль или много броней.
+
+Картинка генерируется скриптом из описания таблиц:
+`python3 scripts/er_diagram.py` (после изменения схемы поправить `TABLES` и связи в скрипте).
 
 ## Связи: кардинальность и обязательность
 
-| Связь | Кардинальность | Обязательность | Реализация |
+| Связь (подпись на диаграмме) | Кардинальность | Обязательность | Реализация |
 |---|---|---|---|
-| `location` — `room` | 1:N | комната обязана быть в локации; локация может быть пустой | `room.location_id NOT NULL` FK |
-| `room` — `amenity` | **M:N** | необязательна с обеих сторон | промежуточная таблица `room_amenity` |
-| `app_user` — `booking` | 1:N | у брони ровно один владелец; у пользователя может не быть броней | `booking.user_id NOT NULL` FK |
-| `room` — `booking` | 1:N | у брони ровно одна комната; комната может быть без броней | `booking.room_id NOT NULL` FK |
-| `booking` — `payment` | 1:N | платёж всегда по брони; у брони 0..N попыток, успешная — максимум одна | FK + частичный уникальный индекс |
-| `booking` — `booking_event` | 1:N, **идентифицирующая** | событие без брони не существует | PK `(booking_id, event_no)`, FK `ON DELETE CASCADE` |
-| `app_user` — `app_user` | 1:N, **рекурсивная** | необязательна с обеих сторон | `app_user.referred_by` FK, NULL — пришёл сам |
+| `location` — `room` («содержит») | 1:N | комната обязана быть в локации; локация может быть пустой | `room.location_id NOT NULL` FK |
+| `room` — `amenity` | **M:N** | необязательна с обеих сторон | промежуточная таблица `room_amenity`; на диаграмме — две сплошные связи 1:N: `room` — `room_amenity` («оснащена») и `amenity` — `room_amenity` («стоит в») |
+| `app_user` — `booking` («делает») | 1:N | у брони ровно один владелец; у пользователя может не быть броней | `booking.user_id NOT NULL` FK |
+| `room` — `booking` («бронируется») | 1:N | у брони ровно одна комната; комната может быть без броней | `booking.room_id NOT NULL` FK |
+| `booking` — `payment` («оплата») | 1:N | платёж всегда по брони; у брони 0..N попыток, успешная — максимум одна | FK + частичный уникальный индекс |
+| `booking` — `booking_event` («журнал») | 1:N, **идентифицирующая** | событие без брони не существует | PK `(booking_id, event_no)`, FK `ON DELETE CASCADE` |
+| `app_user` — `app_user` («пригласил») | 1:N, **рекурсивная** | необязательна с обеих сторон | `app_user.referred_by` FK, NULL — пришёл сам |
 
 ## Особые элементы модели
 
