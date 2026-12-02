@@ -1,0 +1,16 @@
+$ docker compose ps
+NAME            IMAGE            COMMAND                  SERVICE   CREATED          STATUS                    PORTS
+course_db       postgres:16      "docker-entrypoint.s…"   db        35 seconds ago   Up 34 seconds (healthy)   0.0.0.0:5432->5432/tcp, [::]:5432->5432/tcp
+sql-adminer-1   adminer:latest   "entrypoint.sh docke…"   adminer   35 seconds ago   Up 29 seconds             0.0.0.0:8080->8080/tcp, [::]:8080->8080/tcp
+
+$ docker compose exec db psql -U app -d coworking -c "\dt"
+         List of relations
+ Schema |   Name   | Type  | Owner 
+--------+----------+-------+-------
+ public | app_user | table | app
+ public | booking  | table | app
+ public | room     | table | app
+(3 rows)
+
+$ curl -s -o /dev/null -w "%{http_code}" http://localhost:8080   # Adminer
+200
