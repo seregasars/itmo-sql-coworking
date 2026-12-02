@@ -3,6 +3,11 @@
 Учебный проект по курсу баз данных: схема БД для сети коворкингов
 (локации, комнаты, брони, оплаты) на PostgreSQL 16 в Docker.
 
+| Практика | Тема | Ветка | Что сдаётся |
+|---|---|---|---|
+| 1 | Требования, выбор СУБД, окружение | `lab-1` | `docs/requirements.md`, README (выбор СУБД, SQL vs NoSQL, smoke-тест), `docker-compose.yml`, `init.sql`, `queries/01_smoke.sql` |
+| 2 | ER-диаграмма и схема с ограничениями | `lab-2` | `docs/er.md`, `schema.sql`, `queries/02_constraints.sql`, README (ключи) |
+
 ## Структура репозитория
 
 ```
@@ -10,12 +15,15 @@
 ├── README.md               — выбор СУБД, SQL vs NoSQL, smoke-тест
 ├── docker-compose.yml      — PostgreSQL 16 + Adminer
 ├── .env.example            — параметры подключения (скопировать в .env)
-├── init.sql                — каркас схемы, применяется автоматически при первом старте
+├── init.sql                — точка входа initdb: подключает schema.sql при первом старте
+├── schema.sql              — полная схема с ограничениями (практика 2)
 ├── queries/
-│   └── 01_smoke.sql        — smoke-запросы + негативный тест FK
+│   ├── 01_smoke.sql        — smoke-запросы + негативный тест FK
+│   └── 02_constraints.sql  — позитивные и негативные тесты всех ограничений
 └── docs/
     ├── requirements.md     — анализ требований
-    └── logs/               — логи: окружение (01_env.log) и smoke-тест (01_smoke.log)
+    ├── er.md               — ER-диаграмма (Mermaid, crow's foot)
+    └── logs/               — логи выполнения скриптов
 ```
 
 ## Быстрый старт
@@ -32,8 +40,8 @@ docker compose ps            # дождаться статуса healthy
 - Adminer: <http://localhost:8080> → система PostgreSQL, сервер `db`, пользователь/пароль/БД `app`/`app`/`coworking`.
 
 Если порт 5432 занят — поменять `POSTGRES_PORT` в `.env`.
-Если `init.sql` поменялся, а схема старая — `docker compose down -v && docker compose up -d`
-(удаляет том с данными).
+`init.sql` выполняется только при первом старте с пустым томом. Если схема поменялась —
+`docker compose down -v && docker compose up -d` (удаляет том с данными).
 
 ## Требования
 
@@ -152,7 +160,7 @@ docker compose exec -T db psql -U app -d coworking -a < queries/01_smoke.sql
 [docs/logs/01_smoke.log](docs/logs/01_smoke.log):
 
 ```
--- queries/01_smoke.sql — smoke-тест окружения (практика 1).
+-- queries/01_smoke.sql — smoke-тест окружения (практика 1, обновлён под схему практики 2).
 -- Запуск: docker compose exec -T db psql -U app -d coworking -a < queries/01_smoke.sql
 -- Скрипт можно запускать повторно: вставки идемпотентны (ON CONFLICT DO NOTHING).
 -- 1. Версия
@@ -163,30 +171,157 @@ SELECT version();
 (1 row)
 
 -- 2. Вставка корректных данных
-INSERT INTO room (code, capacity) VALUES ('A101', 4), ('A102', 6)
-ON CONFLICT (code) DO NOTHING;
+INSERT INTO location (name, address) VALUES ('Центр', 'Москва, Тверская ул., 1')
+ON CONFLICT (name) DO NOTHING;
+INSERT 0 1
+INSERT INTO room (location_id, code, capacity, price_per_hour)
+SELECT location_id, v.code, v.capacity, v.price
+FROM location, (VALUES ('A101', 4, 1500.00), ('A102', 6, 2000.00)) AS v (code, capacity, price)
+WHERE location.name = 'Центр'
+ON CONFLICT (location_id, code) DO NOTHING;
 INSERT 0 2
 INSERT INTO app_user (email, full_name) VALUES ('a@example.com', 'Alice')
-ON CONFLICT (email) DO NOTHING;
+ON CONFLICT DO NOTHING;
 INSERT 0 1
 -- 3. Чтение
-SELECT * FROM room;
- room_id | code | capacity 
----------+------+----------
-       1 | A101 |        4
-       2 | A102 |        6
+SELECT r.room_id, l.name AS location, r.code, r.kind, r.capacity, r.price_per_hour
+FROM room r JOIN location l USING (location_id);
+ room_id | location | code |  kind   | capacity | price_per_hour 
+---------+----------+------+---------+----------+----------------
+       1 | Центр    | A101 | meeting |        4 |        1500.00
+       2 | Центр    | A102 | meeting |        6 |        2000.00
 (2 rows)
 
-SELECT user_id, email, full_name FROM app_user;
- user_id |     email     | full_name 
----------+---------------+-----------
-       1 | a@example.com | Alice
+SELECT user_id, email, full_name, role FROM app_user;
+ user_id |     email     | full_name |  role  
+---------+---------------+-----------+--------
+       1 | a@example.com | Alice     | member
 (1 row)
 
 -- 4. Негативный тест FK: бронь на несуществующие комнату и пользователя.
 -- Ожидается: ERROR: insert or update on table "booking" violates foreign key constraint "booking_room_id_fkey"
-INSERT INTO booking (room_id, user_id, starts_at, ends_at)
-VALUES (999999, 999999, '2027-03-01 10:00+03', '2027-03-01 12:00+03');
+INSERT INTO booking (room_id, user_id, starts_at, ends_at, total_price)
+VALUES (999999, 999999, '2027-03-01 10:00+03', '2027-03-01 12:00+03', 3000);
 ERROR:  insert or update on table "booking" violates foreign key constraint "booking_room_id_fkey"
 DETAIL:  Key (room_id)=(999999) is not present in table "room".
 ```
+
+## ER-диаграмма и схема
+
+- ER-диаграмма в нотации crow's foot — [docs/er.md](docs/er.md): 8 сущностей, связь M:N
+  (`room` — `amenity` через `room_amenity`), рекурсивная связь (`app_user.referred_by`),
+  слабая сущность (`booking_event`), отмечены ключи и многозначные атрибуты.
+- DDL — [schema.sql](schema.sql). Чек-лист практики 2:
+
+| Требование | Где в схеме |
+|---|---|
+| Суррогатный PK + альтернативный ключ | `*_id GENERATED ALWAYS AS IDENTITY`; `app_user.email` (уникален без учёта регистра), `location.name`, `room (location_id, code)`, `amenity.name`, `payment.provider_txn_id` |
+| NOT NULL по требованиям | все обязательные поля; необязательны только `phone`, `referred_by`, `cancelled_at`, `paid_at`, `provider_txn_id` |
+| FK с обоснованным ON DELETE | `RESTRICT` для истории и денег (брони, платежи, комнаты, локации), `CASCADE` для зависимых по смыслу (`room_amenity`, `booking_event`), `SET NULL` для `referred_by` — обоснование комментарием у каждого FK |
+| ≥ 2 CHECK | 20+ штук: вместимость, цены, статусы, длительность брони, «отменена ⇔ есть время отмены», desk на 1 человека… |
+| ≥ 1 DEFAULT | `role`, `kind`, `is_active`, `status`, `attendees`, `quantity`, `payload`, `created_at` |
+| Exclusion constraint | `booking_no_overlap`: `EXCLUDE USING gist (room_id WITH =, tstzrange(starts_at, ends_at, '[)') WITH &&) WHERE (status IN ('pending','confirmed'))` |
+| ≥ 3 COMMENT ON | 11 комментариев к таблицам, колонкам и ограничению |
+
+## Проверка ограничений
+
+[queries/02_constraints.sql](queries/02_constraints.sql) — на каждое ограничение есть
+позитивный тест `[POS]` и негативный `[NEG]` с ожидаемой ошибкой в комментарии.
+Скрипт работает в одной транзакции с `ON_ERROR_ROLLBACK` и в конце делает `ROLLBACK`,
+поэтому его можно запускать повторно.
+
+```bash
+docker compose exec -T db psql -U app -d coworking -a < queries/02_constraints.sql
+```
+
+Результат ([docs/logs/02_constraints.log](docs/logs/02_constraints.log)): **45 негативных
+тестов — все упали ровно с ожидаемой ошибкой, 15 позитивных — прошли.** Например, двойная бронь:
+
+```
+-- [NEG] EXCLUDE (BR-1): пересечение 11:00–13:00 с активной бронью той же комнаты — «двойная бронь»
+-- ожидается: ERROR:  conflicting key value violates exclusion constraint "booking_no_overlap"
+INSERT INTO booking (room_id, user_id, starts_at, ends_at, total_price)
+VALUES (:a101, :bob, '2027-03-01 11:00+03', '2027-03-01 13:00+03', 3000);
+ERROR:  conflicting key value violates exclusion constraint "booking_no_overlap"
+DETAIL:  Key (room_id, tstzrange(starts_at, ends_at, '[)'::text))=(3, ["2027-03-01 08:00:00+00","2027-03-01 10:00:00+00")) conflicts with existing key (room_id, tstzrange(starts_at, ends_at, '[)'::text))=(3, ["2027-03-01 07:00:00+00","2027-03-01 09:00:00+00")).
+```
+
+## Ключи
+
+**Аргументы «за» суррогатный ключ:**
+1. Стабильность — не меняется, когда меняются бизнес-данные (email, код комнаты),
+   поэтому не нужно каскадно переписывать внешние ключи.
+2. Компактность и единообразие — `BIGINT` в 8 байт: дешёвые FK, индексы и JOIN,
+   одинаковый тип ключа во всей схеме.
+
+**Аргументы «за» естественный ключ:**
+1. Несёт смысл и уникальность сам по себе — не нужен лишний столбец и индекс,
+   часть запросов обходится без JOIN (код комнаты виден прямо в брони).
+2. Защищает от дублей «по смыслу»: с одним суррогатным ключом легко завести двух
+   пользователей с одинаковым email. Поэтому естественный ключ мы всё равно
+   держим как альтернативный (`UNIQUE`).
+
+### Пример 1. Пользователь: `user_id` vs `email`
+
+- **Выбрали:** PK — суррогатный `user_id`; `email` — альтернативный ключ
+  (`UNIQUE INDEX app_user_email_uq ON app_user (lower(email))`).
+- **Почему:** email меняется (сменил почту, обезличивание по 152-ФЗ), это длинный текст
+  с регистронезависимым сравнением, и это персональные данные, которые не хочется
+  копировать во все таблицы со ссылками на пользователя.
+- **Что будет при изменении естественного ключа.** Если бы PK был `email`, смена почты
+  означала бы `ON UPDATE CASCADE` во все брони пользователя: переписываются сотни строк
+  `booking` (и в будущем `payment`, логи), они блокируются на время транзакции, в каждой
+  меняется запись в индексе `booking_user_idx`, растёт WAL и «мёртвые» версии строк (MVCC).
+  Без `ON UPDATE CASCADE` смена email была бы просто запрещена. С суррогатным ключом
+  меняется одна строка `app_user` и одна запись в `app_user_email_uq`.
+- **Влияние на FK и индексы:** FK `booking.user_id` — `BIGINT` (8 байт) вместо текста
+  на 20–40 байт, индекс по FK меньше, JOIN по целому быстрее.
+
+### Пример 2. Комната: `room_id` vs `(location_id, code)`
+
+- **Выбрали:** PK — суррогатный `room_id`; естественный ключ составной —
+  `UNIQUE (location_id, code)`, потому что код `A101` уникален только внутри локации.
+- **Что будет при изменении естественного ключа.** При перепланировке комнату
+  переименовывают (`A101` → `A101-big`) или переносят в другую локацию. Если бы PK был
+  `(location_id, code)`, пришлось бы переписать все брони комнаты и всё её оснащение,
+  а для активных броней — ещё и пересчитать exclusion-индекс. С суррогатным ключом —
+  одна строка в `room`.
+- **Влияние на FK и индексы:** FK `booking.room_id` и `room_amenity.room_id` — одна
+  колонка вместо двух; exclusion-индекс `booking_no_overlap` строится по
+  `(room_id, интервал)`, а не по `(location_id, code, интервал)`. Уникальный индекс
+  `room_location_code_uq` начинается с `location_id` и заодно служит индексом для
+  FK `room.location_id`.
+
+### Где естественный ключ — правильный выбор
+
+`booking_event` — слабая сущность с составным PK `(booking_id, event_no)`, `room_amenity` —
+PK из двух FK. Эти ключи никогда не меняются (события только дописываются, связь
+либо есть, либо нет), поэтому проблем каскадного изменения нет, а суррогатный `id`
+был бы лишним столбцом и лишним индексом.
+
+**Вывод:** для сущностей, на которые ссылаются другие таблицы и чей естественный
+идентификатор может меняться, — суррогатный PK + `UNIQUE` на естественный ключ.
+Для таблиц-связей и слабых сущностей с неизменяемыми идентификаторами — составной
+естественный PK.
+
+## Вопросы к практике 2
+
+**Какое ограничение оказалось сложнее всего сформулировать?**
+Запрет пересечения броней `booking_no_overlap`. Понадобилось: расширение `btree_gist`
+(чтобы сравнивать `room_id` через `=` в GiST-индексе); полуоткрытый интервал `'[)'`,
+иначе брони 10–12 и 12–13 конфликтовали бы; условие `WHERE status IN ('pending','confirmed')`,
+чтобы отменённые и просроченные брони не держали слот. И нужно помнить, что ограничение
+срабатывает и на `UPDATE`: «оживить» отменённую бронь нельзя, если слот уже заняли.
+
+**Где пришлось выбирать между «строго» и «гибко»?**
+- *Участников не больше вместимости (BR-3)* — гибко. `CHECK` не может заглянуть в другую
+  таблицу, а триггер проверял бы только момент вставки: вместимость комнаты может
+  уменьшиться после ремонта, и старые брони стали бы «невалидными». Проверяем в приложении
+  и контрольным запросом.
+- *Email* — `CHECK` по простой регулярке, а не по полному RFC 5322: строгая проверка
+  отрезала бы валидные адреса, настоящая проверка — письмо с подтверждением.
+- *Телефон* — гибко (необязателен), но если указан — строго в формате E.164.
+- *Статусы* — `TEXT + CHECK`, а не `ENUM`: новый статус добавляется заменой `CHECK`,
+  без `ALTER TYPE`.
+- *Удаление* — строго: везде `RESTRICT` и деактивация (`is_active`) вместо удаления;
+  `CASCADE` только там, где зависимая строка без родителя бессмысленна.
