@@ -1,0 +1,77 @@
+$ docker compose down -v
+ Container sql-adminer-1 Stopping 
+ Container sql-adminer-1 Stopped 
+ Container sql-adminer-1 Removing 
+ Container sql-adminer-1 Removed 
+ Container course_db Stopping 
+ Container course_db Stopped 
+ Container course_db Removing 
+ Container course_db Removed 
+ Network sql_default Removing 
+ Volume sql_pgdata Removing 
+ Volume sql_pgdata Removed 
+ Network sql_default Removed 
+$ docker compose up -d --wait
+ Network sql_default Creating 
+ Network sql_default Created 
+ Volume sql_pgdata Creating 
+ Volume sql_pgdata Created 
+ Container course_db Creating 
+ Container course_db Created 
+ Container sql-adminer-1 Creating 
+ Container sql-adminer-1 Created 
+ Container course_db Starting 
+ Container course_db Started 
+ Container course_db Waiting 
+ Container course_db Healthy 
+ Container sql-adminer-1 Starting 
+ Container sql-adminer-1 Started 
+ Container course_db Waiting 
+ Container sql-adminer-1 Waiting 
+ Container sql-adminer-1 Healthy 
+ Container course_db Healthy 
+
+$ docker compose ps
+NAME            IMAGE            COMMAND                  SERVICE   CREATED         STATUS                   PORTS
+course_db       postgres:16      "docker-entrypoint.s…"   db        6 seconds ago   Up 6 seconds (healthy)   0.0.0.0:5432->5432/tcp, [::]:5432->5432/tcp
+sql-adminer-1   adminer:latest   "entrypoint.sh docke…"   adminer   6 seconds ago   Up Less than a second    0.0.0.0:8080->8080/tcp, [::]:8080->8080/tcp
+
+# 1. Подключение через psql и версия сервера
+                                                          version                                                           
+----------------------------------------------------------------------------------------------------------------------------
+ PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+(1 row)
+
+# 2. init.sql применился: таблицы схемы
+           List of relations
+ Schema |     Name      | Type  | Owner 
+--------+---------------+-------+-------
+ public | amenity       | table | app
+ public | app_user      | table | app
+ public | booking       | table | app
+ public | booking_event | table | app
+ public | location      | table | app
+ public | payment       | table | app
+ public | room          | table | app
+ public | room_amenity  | table | app
+(8 rows)
+
+# 3. Расширение btree_gist (нужно для exclusion constraint) и число ограничений по типам
+  extname   | extversion 
+------------+------------
+ btree_gist | 1.7
+(1 row)
+
+ constraint_type | count 
+-----------------+-------
+ CHECK           |    20
+ EXCLUDE         |     1
+ FOREIGN KEY     |     8
+ PRIMARY KEY     |     8
+ UNIQUE          |     4
+(5 rows)
+
+# 4. Adminer отвечает
+Adminer http://localhost:8080 -> HTTP 200
+
+OK: окружение готово (БД coworking на порту 5432, Adminer на 8080)
