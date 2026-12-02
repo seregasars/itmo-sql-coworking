@@ -1,0 +1,300 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1047" height="930" viewBox="0 0 1047 930">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<rect x="56" y="412" width="236" height="226" rx="6" fill="#ffffff" stroke="#374151" stroke-width="1.2"/>
+<path d="M56,444 V418 a6,6 0 0 1 6,-6 H286 a6,6 0 0 1 6,6 V444 Z" fill="#1f2937"/>
+<text x="68.0" y="433.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="13.5" fill="#ffffff" font-weight="bold" font-style="normal" text-anchor="start" >app_user</text>
+<text x="141.6" y="433.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#d1d5db" font-weight="normal" font-style="normal" text-anchor="start" >Пользователь</text>
+<rect x="64" y="448.0" width="24" height="16" rx="3" fill="#fde68a"/>
+<text x="76.0" y="460.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10" fill="#92400e" font-weight="bold" font-style="normal" text-anchor="middle" >PK</text>
+<text x="120.0" y="460.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" fill="#111827" font-weight="bold" font-style="normal" text-anchor="start" >user_id</text>
+<text x="282.0" y="460.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="end" >bigint</text>
+<rect x="57" y="468" width="234" height="24" fill="#f3f4f6"/>
+<rect x="64" y="472.0" width="24" height="16" rx="3" fill="#bbf7d0"/>
+<text x="76.0" y="484.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10" fill="#14532d" font-weight="bold" font-style="normal" text-anchor="middle" >UK</text>
+<text x="120.0" y="484.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" fill="#111827" font-weight="normal" font-style="normal" text-anchor="start" >email</text>
+<text x="282.0" y="484.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="end" >text</text>
+<text x="120.0" y="508.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" fill="#111827" font-weight="normal" font-style="normal" text-anchor="start" >full_name</text>
+<text x="282.0" y="508.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="end" >text</text>
+<rect x="57" y="516" width="234" height="24" fill="#f3f4f6"/>
+<text x="120.0" y="532.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" fill="#6b7280" font-weight="normal" font-style="italic" text-anchor="start" >phone</text>
+<text x="282.0" y="532.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="end" >text?</text>
+<text x="120.0" y="556.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" fill="#111827" font-weight="normal" font-style="normal" text-anchor="start" >role</text>
+<text x="282.0" y="556.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="end" >text</text>
+<rect x="57" y="564" width="234" height="24" fill="#f3f4f6"/>
+<rect x="64" y="568.0" width="24" height="16" rx="3" fill="#bfdbfe"/>
+<text x="76.0" y="580.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10" fill="#1e3a8a" font-weight="bold" font-style="normal" text-anchor="middle" >FK</text>
+<text x="120.0" y="580.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" fill="#6b7280" font-weight="normal" font-style="italic" text-anchor="start" >referred_by</text>
+<text x="282.0" y="580.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="end" >bigint?</text>
+<text x="120.0" y="604.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" fill="#111827" font-weight="normal" font-style="normal" text-anchor="start" >created_at</text>
+<text x="282.0" y="604.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="end" >timestamptz</text>
+<line x1="56" y1="612" x2="292" y2="612" stroke="#d1d5db"/>
+<text x="66.0" y="628.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#4b5563" font-weight="normal" font-style="normal" text-anchor="start" >рекурсивная: referred_by → user_id</text>
+<rect x="742" y="648" width="241" height="104" rx="6" fill="#ffffff" stroke="#374151" stroke-width="1.2"/>
+<path d="M742,680 V654 a6,6 0 0 1 6,-6 H977 a6,6 0 0 1 6,6 V680 Z" fill="#1f2937"/>
+<text x="754.0" y="669.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="13.5" fill="#ffffff" font-weight="bold" font-style="normal" text-anchor="start" >location</text>
+<text x="827.6" y="669.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#d1d5db" font-weight="normal" font-style="normal" text-anchor="start" >Локация</text>
+<rect x="750" y="684.0" width="24" height="16" rx="3" fill="#fde68a"/>
+<text x="762.0" y="696.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10" fill="#92400e" font-weight="bold" font-style="normal" text-anchor="middle" >PK</text>
+<text x="806.0" y="696.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" fill="#111827" font-weight="bold" font-style="normal" text-anchor="start" >location_id</text>
+<text x="973.0" y="696.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="end" >bigint</text>
+<rect x="743" y="704" width="239" height="24" fill="#f3f4f6"/>
+<rect x="750" y="708.0" width="24" height="16" rx="3" fill="#bbf7d0"/>
+<text x="762.0" y="720.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10" fill="#14532d" font-weight="bold" font-style="normal" text-anchor="middle" >UK</text>
+<text x="806.0" y="720.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" fill="#111827" font-weight="normal" font-style="normal" text-anchor="start" >name</text>
+<text x="973.0" y="720.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="end" >text</text>
+<text x="806.0" y="744.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" fill="#111827" font-weight="normal" font-style="normal" text-anchor="start" >address</text>
+<text x="973.0" y="744.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="end" >text</text>
+<rect x="742" y="388" width="241" height="226" rx="6" fill="#ffffff" stroke="#374151" stroke-width="1.2"/>
+<path d="M742,420 V394 a6,6 0 0 1 6,-6 H977 a6,6 0 0 1 6,6 V420 Z" fill="#1f2937"/>
+<text x="754.0" y="409.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="13.5" fill="#ffffff" font-weight="bold" font-style="normal" text-anchor="start" >room</text>
+<text x="794.8" y="409.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#d1d5db" font-weight="normal" font-style="normal" text-anchor="start" >Комната</text>
+<rect x="750" y="424.0" width="24" height="16" rx="3" fill="#fde68a"/>
+<text x="762.0" y="436.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10" fill="#92400e" font-weight="bold" font-style="normal" text-anchor="middle" >PK</text>
+<text x="806.0" y="436.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" fill="#111827" font-weight="bold" font-style="normal" text-anchor="start" >room_id</text>
+<text x="973.0" y="436.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="end" >bigint</text>
+<rect x="743" y="444" width="239" height="24" fill="#f3f4f6"/>
+<rect x="750" y="448.0" width="24" height="16" rx="3" fill="#bfdbfe"/>
+<text x="762.0" y="460.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10" fill="#1e3a8a" font-weight="bold" font-style="normal" text-anchor="middle" >FK</text>
+<rect x="777" y="448.0" width="24" height="16" rx="3" fill="#bbf7d0"/>
+<text x="789.0" y="460.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10" fill="#14532d" font-weight="bold" font-style="normal" text-anchor="middle" >UK</text>
+<text x="806.0" y="460.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" fill="#111827" font-weight="normal" font-style="normal" text-anchor="start" >location_id</text>
+<text x="973.0" y="460.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="end" >bigint</text>
+<rect x="750" y="472.0" width="24" height="16" rx="3" fill="#bbf7d0"/>
+<text x="762.0" y="484.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10" fill="#14532d" font-weight="bold" font-style="normal" text-anchor="middle" >UK</text>
+<text x="806.0" y="484.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" fill="#111827" font-weight="normal" font-style="normal" text-anchor="start" >code</text>
+<text x="973.0" y="484.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="end" >text</text>
+<rect x="743" y="492" width="239" height="24" fill="#f3f4f6"/>
+<text x="806.0" y="508.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" fill="#111827" font-weight="normal" font-style="normal" text-anchor="start" >kind</text>
+<text x="973.0" y="508.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="end" >text</text>
+<text x="806.0" y="532.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" fill="#111827" font-weight="normal" font-style="normal" text-anchor="start" >capacity</text>
+<text x="973.0" y="532.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="end" >int</text>
+<rect x="743" y="540" width="239" height="24" fill="#f3f4f6"/>
+<text x="806.0" y="556.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" fill="#111827" font-weight="normal" font-style="normal" text-anchor="start" >price_per_hour</text>
+<text x="973.0" y="556.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="end" >numeric</text>
+<text x="806.0" y="580.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" fill="#111827" font-weight="normal" font-style="normal" text-anchor="start" >is_active</text>
+<text x="973.0" y="580.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="end" >boolean</text>
+<line x1="742" y1="588" x2="983" y2="588" stroke="#d1d5db"/>
+<text x="752.0" y="604.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#4b5563" font-weight="normal" font-style="normal" text-anchor="start" >UK = (location_id, code)</text>
+<rect x="742" y="92" width="241" height="80" rx="6" fill="#ffffff" stroke="#374151" stroke-width="1.2"/>
+<path d="M742,124 V98 a6,6 0 0 1 6,-6 H977 a6,6 0 0 1 6,6 V124 Z" fill="#1f2937"/>
+<text x="754.0" y="113.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="13.5" fill="#ffffff" font-weight="bold" font-style="normal" text-anchor="start" >amenity</text>
+<text x="819.4" y="113.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#d1d5db" font-weight="normal" font-style="normal" text-anchor="start" >Оснащение</text>
+<rect x="750" y="128.0" width="24" height="16" rx="3" fill="#fde68a"/>
+<text x="762.0" y="140.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10" fill="#92400e" font-weight="bold" font-style="normal" text-anchor="middle" >PK</text>
+<text x="806.0" y="140.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" fill="#111827" font-weight="bold" font-style="normal" text-anchor="start" >amenity_id</text>
+<text x="973.0" y="140.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="end" >bigint</text>
+<rect x="743" y="148" width="239" height="24" fill="#f3f4f6"/>
+<rect x="750" y="152.0" width="24" height="16" rx="3" fill="#bbf7d0"/>
+<text x="762.0" y="164.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10" fill="#14532d" font-weight="bold" font-style="normal" text-anchor="middle" >UK</text>
+<text x="806.0" y="164.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" fill="#111827" font-weight="normal" font-style="normal" text-anchor="start" >name</text>
+<text x="973.0" y="164.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="end" >text</text>
+<rect x="742" y="206" width="241" height="148" rx="6" fill="#ffffff" stroke="#374151" stroke-width="1.2"/>
+<path d="M742,238 V212 a6,6 0 0 1 6,-6 H977 a6,6 0 0 1 6,6 V238 Z" fill="#1f2937"/>
+<text x="754.0" y="227.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="13.5" fill="#ffffff" font-weight="bold" font-style="normal" text-anchor="start" >room_amenity</text>
+<text x="860.4" y="227.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#d1d5db" font-weight="normal" font-style="normal" text-anchor="start" >Оснащение комнат</text>
+<rect x="750" y="242.0" width="24" height="16" rx="3" fill="#fde68a"/>
+<text x="762.0" y="254.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10" fill="#92400e" font-weight="bold" font-style="normal" text-anchor="middle" >PK</text>
+<rect x="777" y="242.0" width="24" height="16" rx="3" fill="#bfdbfe"/>
+<text x="789.0" y="254.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10" fill="#1e3a8a" font-weight="bold" font-style="normal" text-anchor="middle" >FK</text>
+<text x="806.0" y="254.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" fill="#111827" font-weight="bold" font-style="normal" text-anchor="start" >room_id</text>
+<text x="973.0" y="254.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="end" >bigint</text>
+<rect x="743" y="262" width="239" height="24" fill="#f3f4f6"/>
+<rect x="750" y="266.0" width="24" height="16" rx="3" fill="#fde68a"/>
+<text x="762.0" y="278.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10" fill="#92400e" font-weight="bold" font-style="normal" text-anchor="middle" >PK</text>
+<rect x="777" y="266.0" width="24" height="16" rx="3" fill="#bfdbfe"/>
+<text x="789.0" y="278.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10" fill="#1e3a8a" font-weight="bold" font-style="normal" text-anchor="middle" >FK</text>
+<text x="806.0" y="278.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" fill="#111827" font-weight="bold" font-style="normal" text-anchor="start" >amenity_id</text>
+<text x="973.0" y="278.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="end" >bigint</text>
+<text x="806.0" y="302.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" fill="#111827" font-weight="normal" font-style="normal" text-anchor="start" >quantity</text>
+<text x="973.0" y="302.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="end" >int</text>
+<line x1="742" y1="310" x2="983" y2="310" stroke="#d1d5db"/>
+<text x="752.0" y="326.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#4b5563" font-weight="normal" font-style="normal" text-anchor="start" >связь M:N room ↔ amenity</text>
+<text x="752.0" y="344.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#4b5563" font-weight="normal" font-style="normal" text-anchor="start" >PK = (room_id, amenity_id)</text>
+<rect x="388" y="364" width="258" height="298" rx="6" fill="#ffffff" stroke="#374151" stroke-width="1.2"/>
+<path d="M388,396 V370 a6,6 0 0 1 6,-6 H640 a6,6 0 0 1 6,6 V396 Z" fill="#1f2937"/>
+<text x="400.0" y="385.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="13.5" fill="#ffffff" font-weight="bold" font-style="normal" text-anchor="start" >booking</text>
+<text x="465.4" y="385.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#d1d5db" font-weight="normal" font-style="normal" text-anchor="start" >Бронь</text>
+<rect x="396" y="400.0" width="24" height="16" rx="3" fill="#fde68a"/>
+<text x="408.0" y="412.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10" fill="#92400e" font-weight="bold" font-style="normal" text-anchor="middle" >PK</text>
+<text x="452.0" y="412.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" fill="#111827" font-weight="bold" font-style="normal" text-anchor="start" >booking_id</text>
+<text x="636.0" y="412.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="end" >bigint</text>
+<rect x="389" y="420" width="256" height="24" fill="#f3f4f6"/>
+<rect x="396" y="424.0" width="24" height="16" rx="3" fill="#bfdbfe"/>
+<text x="408.0" y="436.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10" fill="#1e3a8a" font-weight="bold" font-style="normal" text-anchor="middle" >FK</text>
+<text x="452.0" y="436.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" fill="#111827" font-weight="normal" font-style="normal" text-anchor="start" >room_id</text>
+<text x="636.0" y="436.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="end" >bigint</text>
+<rect x="396" y="448.0" width="24" height="16" rx="3" fill="#bfdbfe"/>
+<text x="408.0" y="460.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10" fill="#1e3a8a" font-weight="bold" font-style="normal" text-anchor="middle" >FK</text>
+<text x="452.0" y="460.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" fill="#111827" font-weight="normal" font-style="normal" text-anchor="start" >user_id</text>
+<text x="636.0" y="460.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="end" >bigint</text>
+<rect x="389" y="468" width="256" height="24" fill="#f3f4f6"/>
+<text x="452.0" y="484.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" fill="#111827" font-weight="normal" font-style="normal" text-anchor="start" >starts_at</text>
+<text x="636.0" y="484.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="end" >timestamptz</text>
+<text x="452.0" y="508.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" fill="#111827" font-weight="normal" font-style="normal" text-anchor="start" >ends_at</text>
+<text x="636.0" y="508.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="end" >timestamptz</text>
+<rect x="389" y="516" width="256" height="24" fill="#f3f4f6"/>
+<text x="452.0" y="532.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" fill="#111827" font-weight="normal" font-style="normal" text-anchor="start" >attendees</text>
+<text x="636.0" y="532.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="end" >int</text>
+<text x="452.0" y="556.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" fill="#111827" font-weight="normal" font-style="normal" text-anchor="start" >status</text>
+<text x="636.0" y="556.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="end" >text</text>
+<rect x="389" y="564" width="256" height="24" fill="#f3f4f6"/>
+<text x="452.0" y="580.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" fill="#111827" font-weight="normal" font-style="normal" text-anchor="start" >total_price</text>
+<text x="636.0" y="580.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="end" >numeric</text>
+<text x="452.0" y="604.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" fill="#111827" font-weight="normal" font-style="normal" text-anchor="start" >created_at</text>
+<text x="636.0" y="604.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="end" >timestamptz</text>
+<rect x="389" y="612" width="256" height="24" fill="#f3f4f6"/>
+<text x="452.0" y="628.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" fill="#6b7280" font-weight="normal" font-style="italic" text-anchor="start" >cancelled_at</text>
+<text x="636.0" y="628.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="end" >timestamptz?</text>
+<line x1="388" y1="636" x2="646" y2="636" stroke="#d1d5db"/>
+<text x="398.0" y="652.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#4b5563" font-weight="normal" font-style="normal" text-anchor="start" >EXCLUDE: room_id + [starts_at, ends_at)</text>
+<rect x="56" y="178" width="236" height="200" rx="6" fill="#ffffff" stroke="#374151" stroke-width="1.2"/>
+<path d="M56,210 V184 a6,6 0 0 1 6,-6 H286 a6,6 0 0 1 6,6 V210 Z" fill="#1f2937"/>
+<text x="68.0" y="199.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="13.5" fill="#ffffff" font-weight="bold" font-style="normal" text-anchor="start" >payment</text>
+<text x="133.4" y="199.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#d1d5db" font-weight="normal" font-style="normal" text-anchor="start" >Платёж</text>
+<rect x="64" y="214.0" width="24" height="16" rx="3" fill="#fde68a"/>
+<text x="76.0" y="226.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10" fill="#92400e" font-weight="bold" font-style="normal" text-anchor="middle" >PK</text>
+<text x="120.0" y="226.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" fill="#111827" font-weight="bold" font-style="normal" text-anchor="start" >payment_id</text>
+<text x="282.0" y="226.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="end" >bigint</text>
+<rect x="57" y="234" width="234" height="24" fill="#f3f4f6"/>
+<rect x="64" y="238.0" width="24" height="16" rx="3" fill="#bfdbfe"/>
+<text x="76.0" y="250.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10" fill="#1e3a8a" font-weight="bold" font-style="normal" text-anchor="middle" >FK</text>
+<text x="120.0" y="250.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" fill="#111827" font-weight="normal" font-style="normal" text-anchor="start" >booking_id</text>
+<text x="282.0" y="250.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="end" >bigint</text>
+<text x="120.0" y="274.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" fill="#111827" font-weight="normal" font-style="normal" text-anchor="start" >amount</text>
+<text x="282.0" y="274.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="end" >numeric</text>
+<rect x="57" y="282" width="234" height="24" fill="#f3f4f6"/>
+<text x="120.0" y="298.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" fill="#111827" font-weight="normal" font-style="normal" text-anchor="start" >status</text>
+<text x="282.0" y="298.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="end" >text</text>
+<rect x="64" y="310.0" width="24" height="16" rx="3" fill="#bbf7d0"/>
+<text x="76.0" y="322.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10" fill="#14532d" font-weight="bold" font-style="normal" text-anchor="middle" >UK</text>
+<text x="120.0" y="322.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" fill="#6b7280" font-weight="normal" font-style="italic" text-anchor="start" >provider_txn_id</text>
+<text x="282.0" y="322.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="end" >text?</text>
+<rect x="57" y="330" width="234" height="24" fill="#f3f4f6"/>
+<text x="120.0" y="346.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" fill="#111827" font-weight="normal" font-style="normal" text-anchor="start" >created_at</text>
+<text x="282.0" y="346.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="end" >timestamptz</text>
+<text x="120.0" y="370.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" fill="#6b7280" font-weight="normal" font-style="italic" text-anchor="start" >paid_at</text>
+<text x="282.0" y="370.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="end" >timestamptz?</text>
+<rect x="388" y="134" width="258" height="196" rx="6" fill="#ffffff" stroke="#374151" stroke-width="1.2"/>
+<rect x="384" y="130" width="266" height="204" rx="8" fill="none" stroke="#374151" stroke-width="1.2"/>
+<path d="M388,166 V140 a6,6 0 0 1 6,-6 H640 a6,6 0 0 1 6,6 V166 Z" fill="#1f2937"/>
+<text x="400.0" y="155.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="13.5" fill="#ffffff" font-weight="bold" font-style="normal" text-anchor="start" >booking_event</text>
+<text x="514.6" y="155.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#d1d5db" font-weight="normal" font-style="normal" text-anchor="start" >Событие брони</text>
+<rect x="396" y="170.0" width="24" height="16" rx="3" fill="#fde68a"/>
+<text x="408.0" y="182.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10" fill="#92400e" font-weight="bold" font-style="normal" text-anchor="middle" >PK</text>
+<rect x="423" y="170.0" width="24" height="16" rx="3" fill="#bfdbfe"/>
+<text x="435.0" y="182.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10" fill="#1e3a8a" font-weight="bold" font-style="normal" text-anchor="middle" >FK</text>
+<text x="452.0" y="182.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" fill="#111827" font-weight="bold" font-style="normal" text-anchor="start" >booking_id</text>
+<text x="636.0" y="182.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="end" >bigint</text>
+<rect x="389" y="190" width="256" height="24" fill="#f3f4f6"/>
+<rect x="396" y="194.0" width="24" height="16" rx="3" fill="#fde68a"/>
+<text x="408.0" y="206.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10" fill="#92400e" font-weight="bold" font-style="normal" text-anchor="middle" >PK</text>
+<text x="452.0" y="206.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" fill="#111827" font-weight="bold" font-style="normal" text-anchor="start" >event_no</text>
+<text x="636.0" y="206.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="end" >int</text>
+<text x="452.0" y="230.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" fill="#111827" font-weight="normal" font-style="normal" text-anchor="start" >event_type</text>
+<text x="636.0" y="230.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="end" >text</text>
+<rect x="389" y="238" width="256" height="24" fill="#f3f4f6"/>
+<text x="452.0" y="254.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" fill="#111827" font-weight="normal" font-style="normal" text-anchor="start" >payload</text>
+<text x="636.0" y="254.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="end" >jsonb</text>
+<text x="452.0" y="278.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" fill="#111827" font-weight="normal" font-style="normal" text-anchor="start" >created_at</text>
+<text x="636.0" y="278.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="end" >timestamptz</text>
+<line x1="388" y1="286" x2="646" y2="286" stroke="#d1d5db"/>
+<text x="398.0" y="302.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#4b5563" font-weight="normal" font-style="normal" text-anchor="start" >слабая сущность</text>
+<text x="398.0" y="320.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#4b5563" font-weight="normal" font-style="normal" text-anchor="start" >PK = (booking_id, event_no)</text>
+<path d="M388.0,456.0 L292.0,456.0" fill="none" stroke="#374151" stroke-width="1.4" stroke-dasharray="6 4"/>
+<path d="M375,456.0 L388,449.0 M375,456.0 L388,456.0 M375,456.0 L388,463.0" stroke="#374151" stroke-width="1.4" fill="none"/>
+<circle cx="369" cy="456.0" r="5" fill="#ffffff" stroke="#374151" stroke-width="1.4"/>
+<line x1="299" y1="449.0" x2="299" y2="463.0" stroke="#374151" stroke-width="1.4" fill="none"/>
+<line x1="305" y1="449.0" x2="305" y2="463.0" stroke="#374151" stroke-width="1.4" fill="none"/>
+<g transform="translate(340.0 472.0) rotate(0)"><rect x="-24.8" y="-8" width="49.6" height="16" rx="3" fill="#ffffff"/>
+<text x="0.0" y="4.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#1d4ed8" font-weight="normal" font-style="italic" text-anchor="middle" >делает</text>
+</g>
+<path d="M646.0,432.0 L742.0,432.0" fill="none" stroke="#374151" stroke-width="1.4" stroke-dasharray="6 4"/>
+<path d="M659,432.0 L646,425.0 M659,432.0 L646,432.0 M659,432.0 L646,439.0" stroke="#374151" stroke-width="1.4" fill="none"/>
+<circle cx="665" cy="432.0" r="5" fill="#ffffff" stroke="#374151" stroke-width="1.4"/>
+<line x1="735" y1="425.0" x2="735" y2="439.0" stroke="#374151" stroke-width="1.4" fill="none"/>
+<line x1="729" y1="425.0" x2="729" y2="439.0" stroke="#374151" stroke-width="1.4" fill="none"/>
+<g transform="translate(694.0 448.0) rotate(0)"><rect x="-41.3" y="-8" width="82.6" height="16" rx="3" fill="#ffffff"/>
+<text x="0.0" y="4.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#1d4ed8" font-weight="normal" font-style="italic" text-anchor="middle" >бронируется</text>
+</g>
+<path d="M292.0,246.0 L364.0,246.0 L364.0,408.0 L388.0,408.0" fill="none" stroke="#374151" stroke-width="1.4" stroke-dasharray="6 4"/>
+<path d="M305,246.0 L292,239.0 M305,246.0 L292,246.0 M305,246.0 L292,253.0" stroke="#374151" stroke-width="1.4" fill="none"/>
+<circle cx="311" cy="246.0" r="5" fill="#ffffff" stroke="#374151" stroke-width="1.4"/>
+<line x1="381" y1="401.0" x2="381" y2="415.0" stroke="#374151" stroke-width="1.4" fill="none"/>
+<line x1="375" y1="401.0" x2="375" y2="415.0" stroke="#374151" stroke-width="1.4" fill="none"/>
+<g transform="translate(341.0 236.0) rotate(0)"><rect x="-24.8" y="-8" width="49.6" height="16" rx="3" fill="#ffffff"/>
+<text x="0.0" y="4.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#1d4ed8" font-weight="normal" font-style="italic" text-anchor="middle" >оплата</text>
+</g>
+<path d="M646.0,178.0 L670.0,178.0 L670.0,408.0 L646.0,408.0" fill="none" stroke="#374151" stroke-width="1.4"/>
+<path d="M659,178.0 L646,171.0 M659,178.0 L646,178.0 M659,178.0 L646,185.0" stroke="#374151" stroke-width="1.4" fill="none"/>
+<circle cx="665" cy="178.0" r="5" fill="#ffffff" stroke="#374151" stroke-width="1.4"/>
+<line x1="653" y1="401.0" x2="653" y2="415.0" stroke="#374151" stroke-width="1.4" fill="none"/>
+<line x1="659" y1="401.0" x2="659" y2="415.0" stroke="#374151" stroke-width="1.4" fill="none"/>
+<g transform="translate(670.0 293.0) rotate(-90)"><rect x="-24.8" y="-8" width="49.6" height="16" rx="3" fill="#ffffff"/>
+<text x="0.0" y="4.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#1d4ed8" font-weight="normal" font-style="italic" text-anchor="middle" >журнал</text>
+</g>
+<path d="M742.0,274.0 L718.0,274.0 L718.0,136.0 L742.0,136.0" fill="none" stroke="#374151" stroke-width="1.4"/>
+<path d="M729,274.0 L742,267.0 M729,274.0 L742,274.0 M729,274.0 L742,281.0" stroke="#374151" stroke-width="1.4" fill="none"/>
+<circle cx="723" cy="274.0" r="5" fill="#ffffff" stroke="#374151" stroke-width="1.4"/>
+<line x1="735" y1="129.0" x2="735" y2="143.0" stroke="#374151" stroke-width="1.4" fill="none"/>
+<line x1="729" y1="129.0" x2="729" y2="143.0" stroke="#374151" stroke-width="1.4" fill="none"/>
+<g transform="translate(718.0 205.0) rotate(-90)"><rect x="-28.1" y="-8" width="56.2" height="16" rx="3" fill="#ffffff"/>
+<text x="0.0" y="4.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#1d4ed8" font-weight="normal" font-style="italic" text-anchor="middle" >стоит в</text>
+</g>
+<path d="M983.0,250.0 L1005.0,250.0 L1005.0,432.0 L983.0,432.0" fill="none" stroke="#374151" stroke-width="1.4"/>
+<path d="M996,250.0 L983,243.0 M996,250.0 L983,250.0 M996,250.0 L983,257.0" stroke="#374151" stroke-width="1.4" fill="none"/>
+<circle cx="1002" cy="250.0" r="5" fill="#ffffff" stroke="#374151" stroke-width="1.4"/>
+<line x1="990" y1="425.0" x2="990" y2="439.0" stroke="#374151" stroke-width="1.4" fill="none"/>
+<line x1="996" y1="425.0" x2="996" y2="439.0" stroke="#374151" stroke-width="1.4" fill="none"/>
+<g transform="translate(1005.0 341.0) rotate(-90)"><rect x="-31.4" y="-8" width="62.8" height="16" rx="3" fill="#ffffff"/>
+<text x="0.0" y="4.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#1d4ed8" font-weight="normal" font-style="italic" text-anchor="middle" >оснащена</text>
+</g>
+<path d="M983.0,456.0 L1029.0,456.0 L1029.0,692.0 L983.0,692.0" fill="none" stroke="#374151" stroke-width="1.4" stroke-dasharray="6 4"/>
+<path d="M996,456.0 L983,449.0 M996,456.0 L983,456.0 M996,456.0 L983,463.0" stroke="#374151" stroke-width="1.4" fill="none"/>
+<circle cx="1002" cy="456.0" r="5" fill="#ffffff" stroke="#374151" stroke-width="1.4"/>
+<line x1="990" y1="685.0" x2="990" y2="699.0" stroke="#374151" stroke-width="1.4" fill="none"/>
+<line x1="996" y1="685.0" x2="996" y2="699.0" stroke="#374151" stroke-width="1.4" fill="none"/>
+<g transform="translate(1029.0 574.0) rotate(-90)"><rect x="-31.4" y="-8" width="62.8" height="16" rx="3" fill="#ffffff"/>
+<text x="0.0" y="4.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#1d4ed8" font-weight="normal" font-style="italic" text-anchor="middle" >содержит</text>
+</g>
+<path d="M56.0,576.0 L28.0,576.0 L28.0,456.0 L56.0,456.0" fill="none" stroke="#374151" stroke-width="1.4" stroke-dasharray="6 4"/>
+<path d="M43,576.0 L56,569.0 M43,576.0 L56,576.0 M43,576.0 L56,583.0" stroke="#374151" stroke-width="1.4" fill="none"/>
+<circle cx="37" cy="576.0" r="5" fill="#ffffff" stroke="#374151" stroke-width="1.4"/>
+<line x1="49" y1="449.0" x2="49" y2="463.0" stroke="#374151" stroke-width="1.4" fill="none"/>
+<circle cx="38" cy="456.0" r="5" fill="#ffffff" stroke="#374151" stroke-width="1.4"/>
+<g transform="translate(28.0 516.0) rotate(-90)"><rect x="-34.7" y="-8" width="69.4" height="16" rx="3" fill="#ffffff"/>
+<text x="0.0" y="4.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#1d4ed8" font-weight="normal" font-style="italic" text-anchor="middle" >пригласил</text>
+</g>
+<text x="56.0" y="40.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" fill="#111827" font-weight="bold" font-style="normal" text-anchor="start" >ER-диаграмма: сеть коворкингов</text>
+<text x="56.0" y="62.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="start" >нотация crow's foot · линия соединяет внешний ключ (FK) с первичным ключом (PK), на который он ссылается</text>
+<line x1="56" y1="776" x2="991" y2="776" stroke="#e5e7eb"/>
+<text x="56.0" y="798.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#111827" font-weight="bold" font-style="normal" text-anchor="start" >Обозначения</text>
+<path d="M56.0,824.0 L102.0,824.0" fill="none" stroke="#374151" stroke-width="1.4"/>
+<line x1="95" y1="817" x2="95" y2="831" stroke="#374151" stroke-width="1.4" fill="none"/>
+<line x1="89" y1="817" x2="89" y2="831" stroke="#374151" stroke-width="1.4" fill="none"/>
+<text x="116.0" y="828.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#111827" font-weight="normal" font-style="normal" text-anchor="start" >ровно один (обязательно)</text>
+<path d="M56.0,848.0 L102.0,848.0" fill="none" stroke="#374151" stroke-width="1.4"/>
+<line x1="95" y1="841" x2="95" y2="855" stroke="#374151" stroke-width="1.4" fill="none"/>
+<circle cx="84" cy="848" r="5" fill="#ffffff" stroke="#374151" stroke-width="1.4"/>
+<text x="116.0" y="852.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#111827" font-weight="normal" font-style="normal" text-anchor="start" >ноль или один</text>
+<path d="M56.0,872.0 L102.0,872.0" fill="none" stroke="#374151" stroke-width="1.4"/>
+<path d="M89,872 L102,865 M89,872 L102,872 M89,872 L102,879" stroke="#374151" stroke-width="1.4" fill="none"/>
+<circle cx="83" cy="872" r="5" fill="#ffffff" stroke="#374151" stroke-width="1.4"/>
+<text x="116.0" y="876.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#111827" font-weight="normal" font-style="normal" text-anchor="start" >ноль или много</text>
+<rect x="346" y="816.0" width="24" height="16" rx="3" fill="#fde68a"/>
+<text x="358.0" y="828.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10" fill="#92400e" font-weight="bold" font-style="normal" text-anchor="middle" >PK</text>
+<text x="380.0" y="828.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#111827" font-weight="normal" font-style="normal" text-anchor="start" >первичный ключ</text>
+<rect x="346" y="840.0" width="24" height="16" rx="3" fill="#bfdbfe"/>
+<text x="358.0" y="852.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10" fill="#1e3a8a" font-weight="bold" font-style="normal" text-anchor="middle" >FK</text>
+<text x="380.0" y="852.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#111827" font-weight="normal" font-style="normal" text-anchor="start" >внешний ключ</text>
+<rect x="346" y="864.0" width="24" height="16" rx="3" fill="#bbf7d0"/>
+<text x="358.0" y="876.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10" fill="#14532d" font-weight="bold" font-style="normal" text-anchor="middle" >UK</text>
+<text x="380.0" y="876.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#111827" font-weight="normal" font-style="normal" text-anchor="start" >альтернативный (уникальный) ключ</text>
+<path d="M646.0,824.0 L692.0,824.0" fill="none" stroke="#374151" stroke-width="1.4"/>
+<text x="706.0" y="828.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#111827" font-weight="normal" font-style="normal" text-anchor="start" >идентифицирующая связь (FK входит в PK)</text>
+<path d="M646.0,848.0 L692.0,848.0" fill="none" stroke="#374151" stroke-width="1.4" stroke-dasharray="6 4"/>
+<text x="706.0" y="852.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#111827" font-weight="normal" font-style="normal" text-anchor="start" >неидентифицирующая связь</text>
+<text x="646.0" y="876.0" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" fill="#6b7280" font-weight="normal" font-style="italic" text-anchor="start" >phone</text>
+<text x="706.0" y="876.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#111827" font-weight="normal" font-style="normal" text-anchor="start" >курсив и «?» у типа — поле может быть NULL</text>
+<rect x="648" y="887" width="38" height="18" rx="3" fill="none" stroke="#374151"/><rect x="644" y="883" width="46" height="26" rx="4" fill="none" stroke="#374151"/>
+<text x="706.0" y="900.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#111827" font-weight="normal" font-style="normal" text-anchor="start" >двойная рамка — слабая сущность</text>
+</svg>

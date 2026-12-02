@@ -20,9 +20,11 @@
 ├── queries/
 │   ├── 01_smoke.sql        — smoke-запросы + негативный тест FK
 │   └── 02_constraints.sql  — позитивные и негативные тесты всех ограничений
+├── scripts/
+│   └── er_diagram.py       — генерирует docs/er.svg
 └── docs/
     ├── requirements.md     — анализ требований
-    ├── er.md               — ER-диаграмма (Mermaid, crow's foot)
+    ├── er.md, er.svg       — ER-диаграмма (crow's foot) и как её читать
     └── logs/               — логи выполнения скриптов
 ```
 
