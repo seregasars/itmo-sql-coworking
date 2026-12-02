@@ -7,6 +7,9 @@
 |---|---|---|---|
 | 1 | Требования, выбор СУБД, окружение | `lab-1` | `docs/requirements.md`, README (выбор СУБД, SQL vs NoSQL, smoke-тест), `docker-compose.yml`, `init.sql`, `queries/01_smoke.sql` |
 | 2 | ER-диаграмма и схема с ограничениями | `lab-2` | `docs/er.md`, `schema.sql`, `queries/02_constraints.sql`, README (ключи) |
+| 3–4 | SQL vs NoSQL; настройка окружения PostgreSQL | `lab-3-4` | `docs/sql-vs-nosql.md`, `queries/03_sql_vs_nosql.sql`, `scripts/check_env.sh`, `docs/logs/04_env.log` |
+
+Ветки идут друг за другом: `lab-2` продолжает `lab-1`, `lab-3-4` — `lab-2`; `main` — актуальное состояние.
 
 ## Структура репозитория
 
@@ -19,10 +22,14 @@
 ├── schema.sql              — полная схема с ограничениями (практика 2)
 ├── queries/
 │   ├── 01_smoke.sql        — smoke-запросы + негативный тест FK
-│   └── 02_constraints.sql  — позитивные и негативные тесты всех ограничений
+│   ├── 02_constraints.sql  — позитивные и негативные тесты всех ограничений
+│   └── 03_sql_vs_nosql.sql — одни и те же запросы в реляционной и документной модели
+├── scripts/
+│   └── check_env.sh        — проверка окружения: compose, healthy, схема, psql, Adminer
 └── docs/
     ├── requirements.md     — анализ требований
     ├── er.md               — ER-диаграмма (Mermaid, crow's foot)
+    ├── sql-vs-nosql.md     — подробное сравнение SQL и документной модели
     └── logs/               — логи выполнения скриптов
 ```
 
@@ -32,6 +39,12 @@
 cp .env.example .env
 docker compose up -d
 docker compose ps            # дождаться статуса healthy
+```
+
+Или одной командой, с проверкой всех критериев приёмки окружения:
+
+```bash
+./scripts/check_env.sh            # --fresh — пересоздать БД с нуля (удалит данные)
 ```
 
 Подключение:
@@ -74,6 +87,9 @@ docker compose ps            # дождаться статуса healthy
 у российских облаков.
 
 ## SQL vs NoSQL
+
+> Подробная версия с живым прогоном обеих моделей на одних данных —
+> [docs/sql-vs-nosql.md](docs/sql-vs-nosql.md) (практика 3).
 
 **Сценарий:** журнал событий бронирования — каждое изменение брони (`created`, `paid`,
 `cancelled`, `expired`, …) записывается как событие с произвольными деталями
@@ -325,3 +341,40 @@ PK из двух FK. Эти ключи никогда не меняются (с�
   без `ALTER TYPE`.
 - *Удаление* — строго: везде `RESTRICT` и деактивация (`is_active`) вместо удаления;
   `CASCADE` только там, где зависимая строка без родителя бессмысленна.
+
+## Практики 3–4
+
+Задания практик 3 и 4 дословно повторяют задания 3 и 4 практики 1 (SQL vs NoSQL и
+настройка окружения), поэтому базовые версии уже есть в ветке `lab-1`. В рамках
+практик 3–4 они доведены до проверяемого состояния:
+
+**Практика 3 — SQL vs NoSQL.** Сравнение больше не только «на словах»:
+[queries/03_sql_vs_nosql.sql](queries/03_sql_vs_nosql.sql) загружает 93 брони и 269 событий,
+собирает из них «коллекцию» документов (`JSONB`, как в MongoDB) и выполняет одни и те же
+4 запроса в обеих моделях. Результаты совпадают, а разница видна на деле: переименование
+локации — `UPDATE 1` против `UPDATE 62`, событие для несуществующей брони — ошибка `CHECK`/FK
+против молча сохранённого мусора. Разбор и вывод — [docs/sql-vs-nosql.md](docs/sql-vs-nosql.md).
+
+```bash
+docker compose exec -T db psql -U app -d coworking -a < queries/03_sql_vs_nosql.sql
+```
+
+**Практика 4 — окружение PostgreSQL.** Файлы `.env.example`, `.gitignore`,
+`docker-compose.yml` — по шаблону; `init.sql` применяется автоматически при первом
+старте (с практики 2 он подключает `schema.sql`). Все критерии приёмки проверяет
+[scripts/check_env.sh](scripts/check_env.sh): контейнер `healthy`, схема на месте
+(8 таблиц, `btree_gist`, 20 CHECK, 8 FK, 1 EXCLUDE), psql подключается, Adminer отвечает
+HTTP 200. Лог прогона с нуля (`--fresh`) — [docs/logs/04_env.log](docs/logs/04_env.log):
+
+```
+$ docker compose ps
+NAME            IMAGE            COMMAND                  SERVICE   CREATED         STATUS                   PORTS
+course_db       postgres:16      "docker-entrypoint.s…"   db        6 seconds ago   Up 6 seconds (healthy)   0.0.0.0:5432->5432/tcp, [::]:5432->5432/tcp
+sql-adminer-1   adminer:latest   "entrypoint.sh docke…"   adminer   6 seconds ago   Up Less than a second    0.0.0.0:8080->8080/tcp, [::]:8080->8080/tcp
+...
+Adminer http://localhost:8080 -> HTTP 200
+
+OK: окружение готово (БД coworking на порту 5432, Adminer на 8080)
+```
+
+Если порт 5432 занят — `POSTGRES_PORT=5433` в `.env` и `docker compose up -d`.
