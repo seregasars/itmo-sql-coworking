@@ -111,6 +111,8 @@ CREATE TABLE booking (
 );
 CREATE INDEX booking_room_starts_idx ON booking (room_id, starts_at);
 CREATE INDEX booking_user_idx        ON booking (user_id);
+-- Практика 6: поиск по периоду, по статусу + периоду и агрегат по комнатам (docs/optimization.md).
+CREATE INDEX booking_starts_status_idx ON booking (starts_at, status);
 
 
 -- =====================================================================

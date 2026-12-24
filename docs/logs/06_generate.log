@@ -1,0 +1,43 @@
+DROP DATABASE
+CREATE DATABASE
+ALTER DATABASE
+You are now connected to database "coworking_lab6" as user "app".
+Timing is on.
+ setseed 
+---------
+ 
+(1 row)
+
+Time: 0.105 ms
+INSERT 0 20
+Time: 0.271 ms
+INSERT 0 600
+Time: 1.906 ms
+INSERT 0 20000
+Time: 55.846 ms
+INSERT 0 1000000
+Time: 7017.475 ms (00:07.017)
+VACUUM
+Time: 199.341 ms
+Timing is off.
+ bookings |         first          |          last          | table_size | indexes_size 
+----------+------------------------+------------------------+------------+--------------
+  1000000 | 2026-02-01 08:00:00+03 | 2026-12-31 10:30:00+03 | 104 MB     | 91 MB
+(1 row)
+
+  status   | count  | pct  
+-----------+--------+------
+ completed | 760628 | 76.1
+ cancelled | 119574 | 12.0
+ expired   |  75672 |  7.6
+ confirmed |  36802 |  3.7
+ pending   |   7324 |  0.7
+(5 rows)
+
+  attname  | n_distinct | correlation 
+-----------+------------+-------------
+ room_id   |        600 |      -0.001
+ starts_at |       1667 |       0.999
+ status    |          5 |       0.672
+(3 rows)
+

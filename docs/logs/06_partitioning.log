@@ -1,0 +1,226 @@
+-- 03_partitioning.sql — booking, разбитая по месяцам, и отсечение партиций (практика 6, часть 4).
+--
+-- Запуск:  docker compose exec -T db psql -X -a -U app -d coworking_lab6 < queries/06_optimization/03_partitioning.sql
+\set ON_ERROR_STOP on
+SET client_min_messages = warning;
+SET
+DROP TABLE IF EXISTS booking_part;
+DROP TABLE
+-- Ключ партиционирования обязан входить в PRIMARY KEY, поэтому (booking_id, starts_at), а не booking_id.
+CREATE TABLE booking_part (
+    LIKE booking INCLUDING DEFAULTS INCLUDING CONSTRAINTS,
+    PRIMARY KEY (booking_id, starts_at)
+) PARTITION BY RANGE (starts_at);
+CREATE TABLE
+-- По партиции на месяц: booking_part_2026_02 ... booking_part_2026_12.
+-- EXCLUDE в PostgreSQL 16 нельзя объявить на всей секционированной таблице, только на каждой партиции.
+DO $$
+DECLARE m timestamptz; part text;
+BEGIN
+    FOR m IN SELECT generate_series(timestamptz '2026-02-01', '2026-12-01', '1 month') LOOP
+        part := 'booking_part_' || to_char(m, 'YYYY_MM');
+        EXECUTE format('CREATE TABLE %I PARTITION OF booking_part FOR VALUES FROM (%L) TO (%L)', part, m, m + interval '1 month');
+        EXECUTE format('ALTER TABLE %I ADD EXCLUDE USING gist (room_id WITH =, tstzrange(starts_at, ends_at) WITH &&)
+                        WHERE (status IN (''pending'', ''confirmed''))', part);
+    END LOOP;
+END $$;
+DO
+CREATE TABLE booking_part_default PARTITION OF booking_part DEFAULT;   -- всё, что не попало в месяцы
+CREATE TABLE
+INSERT INTO booking_part SELECT * FROM booking;
+INSERT 0 1000000
+VACUUM ANALYZE booking_part;
+VACUUM
+SELECT c.relname AS partition, pg_get_expr(c.relpartbound, c.oid) AS bounds, c.reltuples::int AS rows
+FROM pg_inherits i JOIN pg_class c ON c.oid = i.inhrelid
+WHERE i.inhparent = 'booking_part'::regclass ORDER BY 1;
+      partition       |                                  bounds                                  | rows  
+----------------------+--------------------------------------------------------------------------+-------
+ booking_part_2026_02 | FOR VALUES FROM ('2026-02-01 00:00:00+03') TO ('2026-03-01 00:00:00+03') | 84000
+ booking_part_2026_03 | FOR VALUES FROM ('2026-03-01 00:00:00+03') TO ('2026-04-01 00:00:00+03') | 93000
+ booking_part_2026_04 | FOR VALUES FROM ('2026-04-01 00:00:00+03') TO ('2026-05-01 00:00:00+03') | 90000
+ booking_part_2026_05 | FOR VALUES FROM ('2026-05-01 00:00:00+03') TO ('2026-06-01 00:00:00+03') | 93000
+ booking_part_2026_06 | FOR VALUES FROM ('2026-06-01 00:00:00+03') TO ('2026-07-01 00:00:00+03') | 90000
+ booking_part_2026_07 | FOR VALUES FROM ('2026-07-01 00:00:00+03') TO ('2026-08-01 00:00:00+03') | 93000
+ booking_part_2026_08 | FOR VALUES FROM ('2026-08-01 00:00:00+03') TO ('2026-09-01 00:00:00+03') | 93000
+ booking_part_2026_09 | FOR VALUES FROM ('2026-09-01 00:00:00+03') TO ('2026-10-01 00:00:00+03') | 90000
+ booking_part_2026_10 | FOR VALUES FROM ('2026-10-01 00:00:00+03') TO ('2026-11-01 00:00:00+03') | 93000
+ booking_part_2026_11 | FOR VALUES FROM ('2026-11-01 00:00:00+03') TO ('2026-12-01 00:00:00+03') | 90000
+ booking_part_2026_12 | FOR VALUES FROM ('2026-12-01 00:00:00+03') TO ('2027-01-01 00:00:00+03') | 91000
+ booking_part_default | DEFAULT                                                                  |     0
+(12 rows)
+
+-- 1. Pruning: условие на один месяц — читается одна партиция из двенадцати
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT room_id, count(*) AS bookings, sum(total_price) AS total FROM booking_part
+WHERE starts_at >= '2026-10-01' AND starts_at < '2026-11-01'
+GROUP BY room_id;
+                                                                        QUERY PLAN                                                                        
+----------------------------------------------------------------------------------------------------------------------------------------------------------
+ HashAggregate  (cost=3332.36..3339.86 rows=600 width=48) (actual time=12.123..12.168 rows=600 loops=1)
+   Group Key: booking_part.room_id
+   Batches: 1  Memory Usage: 297kB
+   Buffers: shared hit=1240
+   ->  Seq Scan on booking_part_2026_10 booking_part  (cost=0.00..2635.00 rows=92982 width=13) (actual time=0.002..5.467 rows=93000 loops=1)
+         Filter: ((starts_at >= '2026-10-01 00:00:00+03'::timestamp with time zone) AND (starts_at < '2026-11-01 00:00:00+03'::timestamp with time zone))
+         Buffers: shared hit=1240
+ Planning:
+   Buffers: shared hit=93 read=6
+ Planning Time: 0.124 ms
+ Execution Time: 12.185 ms
+(11 rows)
+
+-- 2. То же самое с выключенным отсечением — для сравнения
+SET enable_partition_pruning = off;
+SET
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT room_id, count(*) AS bookings, sum(total_price) AS total FROM booking_part
+WHERE starts_at >= '2026-10-01' AND starts_at < '2026-11-01'
+GROUP BY room_id;
+                                                                                    QUERY PLAN                                                                                    
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize GroupAggregate  (cost=23677.15..23836.66 rows=600 width=48) (actual time=18.986..20.297 rows=600 loops=1)
+   Group Key: booking_part.room_id
+   Buffers: shared hit=11377 read=1975 written=1865
+   ->  Gather Merge  (cost=23677.15..23817.16 rows=1200 width=48) (actual time=18.981..19.996 rows=1800 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=11377 read=1975 written=1865
+         ->  Sort  (cost=22677.13..22678.63 rows=600 width=48) (actual time=17.567..17.586 rows=600 loops=3)
+               Sort Key: booking_part.room_id
+               Sort Method: quicksort  Memory: 90kB
+               Buffers: shared hit=11377 read=1975 written=1865
+               Worker 0:  Sort Method: quicksort  Memory: 90kB
+               Worker 1:  Sort Method: quicksort  Memory: 90kB
+               ->  Partial HashAggregate  (cost=22641.94..22649.44 rows=600 width=48) (actual time=17.442..17.503 rows=600 loops=3)
+                     Group Key: booking_part.room_id
+                     Batches: 1  Memory Usage: 297kB
+                     Buffers: shared hit=11359 read=1975 written=1865
+                     Worker 0:  Batches: 1  Memory Usage: 297kB
+                     Worker 1:  Batches: 1  Memory Usage: 297kB
+                     ->  Parallel Append  (cost=0.00..22351.29 rows=38753 width=13) (actual time=11.768..14.968 rows=31000 loops=3)
+                           Buffers: shared hit=11359 read=1975 written=1865
+                           ->  Parallel Seq Scan on booking_part_2026_03 booking_part_2  (cost=0.00..2060.59 rows=1 width=13) (actual time=3.403..3.403 rows=0 loops=1)
+                                 Filter: ((starts_at >= '2026-10-01 00:00:00+03'::timestamp with time zone) AND (starts_at < '2026-11-01 00:00:00+03'::timestamp with time zone))
+                                 Rows Removed by Filter: 93000
+                                 Buffers: shared hit=1200 read=40 written=26
+                           ->  Parallel Seq Scan on booking_part_2026_05 booking_part_4  (cost=0.00..2060.59 rows=1 width=13) (actual time=3.164..3.164 rows=0 loops=1)
+                                 Filter: ((starts_at >= '2026-10-01 00:00:00+03'::timestamp with time zone) AND (starts_at < '2026-11-01 00:00:00+03'::timestamp with time zone))
+                                 Rows Removed by Filter: 93000
+                                 Buffers: shared hit=1240
+                           ->  Parallel Seq Scan on booking_part_2026_07 booking_part_6  (cost=0.00..2060.59 rows=1 width=13) (actual time=2.958..2.958 rows=0 loops=1)
+                                 Filter: ((starts_at >= '2026-10-01 00:00:00+03'::timestamp with time zone) AND (starts_at < '2026-11-01 00:00:00+03'::timestamp with time zone))
+                                 Rows Removed by Filter: 93000
+                                 Buffers: shared hit=1240
+                           ->  Parallel Seq Scan on booking_part_2026_08 booking_part_7  (cost=0.00..2060.59 rows=1 width=13) (actual time=2.693..2.693 rows=0 loops=1)
+                                 Filter: ((starts_at >= '2026-10-01 00:00:00+03'::timestamp with time zone) AND (starts_at < '2026-11-01 00:00:00+03'::timestamp with time zone))
+                                 Rows Removed by Filter: 93000
+                                 Buffers: shared hit=1240
+                           ->  Parallel Seq Scan on booking_part_2026_10 booking_part_9  (cost=0.00..2060.59 rows=54695 width=13) (actual time=0.004..2.089 rows=31000 loops=3)
+                                 Filter: ((starts_at >= '2026-10-01 00:00:00+03'::timestamp with time zone) AND (starts_at < '2026-11-01 00:00:00+03'::timestamp with time zone))
+                                 Buffers: shared hit=1240
+                           ->  Parallel Seq Scan on booking_part_2026_12 booking_part_11  (cost=0.00..2016.94 rows=1 width=13) (actual time=2.940..2.940 rows=0 loops=1)
+                                 Filter: ((starts_at >= '2026-10-01 00:00:00+03'::timestamp with time zone) AND (starts_at < '2026-11-01 00:00:00+03'::timestamp with time zone))
+                                 Rows Removed by Filter: 91000
+                                 Buffers: shared hit=1214
+                           ->  Parallel Seq Scan on booking_part_2026_04 booking_part_3  (cost=0.00..1994.12 rows=1 width=13) (actual time=3.279..3.279 rows=0 loops=2)
+                                 Filter: ((starts_at >= '2026-10-01 00:00:00+03'::timestamp with time zone) AND (starts_at < '2026-11-01 00:00:00+03'::timestamp with time zone))
+                                 Rows Removed by Filter: 45000
+                                 Buffers: shared hit=303 read=897 written=876
+                           ->  Parallel Seq Scan on booking_part_2026_06 booking_part_5  (cost=0.00..1994.12 rows=1 width=13) (actual time=2.642..2.642 rows=0 loops=1)
+                                 Filter: ((starts_at >= '2026-10-01 00:00:00+03'::timestamp with time zone) AND (starts_at < '2026-11-01 00:00:00+03'::timestamp with time zone))
+                                 Rows Removed by Filter: 90000
+                                 Buffers: shared hit=1200
+                           ->  Parallel Seq Scan on booking_part_2026_09 booking_part_8  (cost=0.00..1994.12 rows=1 width=13) (actual time=2.392..2.392 rows=0 loops=1)
+                                 Filter: ((starts_at >= '2026-10-01 00:00:00+03'::timestamp with time zone) AND (starts_at < '2026-11-01 00:00:00+03'::timestamp with time zone))
+                                 Rows Removed by Filter: 90000
+                                 Buffers: shared hit=1200
+                           ->  Parallel Seq Scan on booking_part_2026_11 booking_part_10  (cost=0.00..1994.12 rows=1 width=13) (actual time=2.662..2.662 rows=0 loops=1)
+                                 Filter: ((starts_at >= '2026-10-01 00:00:00+03'::timestamp with time zone) AND (starts_at < '2026-11-01 00:00:00+03'::timestamp with time zone))
+                                 Rows Removed by Filter: 90000
+                                 Buffers: shared hit=1200
+                           ->  Parallel Seq Scan on booking_part_2026_02 booking_part_1  (cost=0.00..1861.18 rows=1 width=13) (actual time=5.869..5.870 rows=0 loops=1)
+                                 Filter: ((starts_at >= '2026-10-01 00:00:00+03'::timestamp with time zone) AND (starts_at < '2026-11-01 00:00:00+03'::timestamp with time zone))
+                                 Rows Removed by Filter: 84000
+                                 Buffers: shared hit=82 read=1038 written=963
+                           ->  Parallel Seq Scan on booking_part_default booking_part_12  (cost=0.00..0.00 rows=1 width=24) (actual time=0.000..0.000 rows=0 loops=1)
+                                 Filter: ((starts_at >= '2026-10-01 00:00:00+03'::timestamp with time zone) AND (starts_at < '2026-11-01 00:00:00+03'::timestamp with time zone))
+ Planning:
+   Buffers: shared hit=255
+ Planning Time: 0.345 ms
+ Execution Time: 20.340 ms
+(70 rows)
+
+RESET enable_partition_pruning;
+RESET
+-- 3. Условия на starts_at нет — отсекать нечего, читаются все партиции
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT booking_id, starts_at, status FROM booking_part WHERE booking_id = 500000;
+                                                                              QUERY PLAN                                                                               
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Append  (cost=0.29..91.47 rows=12 width=27) (actual time=0.056..0.073 rows=1 loops=1)
+   Buffers: shared hit=19 read=7 written=7
+   ->  Index Scan using booking_part_2026_02_pkey on booking_part_2026_02 booking_part_1  (cost=0.29..8.31 rows=1 width=25) (actual time=0.015..0.015 rows=0 loops=1)
+         Index Cond: (booking_id = 500000)
+         Buffers: shared hit=3 read=2 written=2
+   ->  Index Scan using booking_part_2026_03_pkey on booking_part_2026_03 booking_part_2  (cost=0.29..8.31 rows=1 width=25) (actual time=0.006..0.006 rows=0 loops=1)
+         Index Cond: (booking_id = 500000)
+         Buffers: shared read=2 written=2
+   ->  Index Scan using booking_part_2026_04_pkey on booking_part_2026_04 booking_part_3  (cost=0.29..8.31 rows=1 width=25) (actual time=0.013..0.013 rows=0 loops=1)
+         Index Cond: (booking_id = 500000)
+         Buffers: shared read=2 written=2
+   ->  Index Scan using booking_part_2026_05_pkey on booking_part_2026_05 booking_part_4  (cost=0.29..8.31 rows=1 width=25) (actual time=0.011..0.011 rows=0 loops=1)
+         Index Cond: (booking_id = 500000)
+         Buffers: shared hit=1 read=1 written=1
+   ->  Index Scan using booking_part_2026_06_pkey on booking_part_2026_06 booking_part_5  (cost=0.29..8.31 rows=1 width=25) (actual time=0.004..0.004 rows=0 loops=1)
+         Index Cond: (booking_id = 500000)
+         Buffers: shared hit=2
+   ->  Index Scan using booking_part_2026_07_pkey on booking_part_2026_07 booking_part_6  (cost=0.29..8.31 rows=1 width=25) (actual time=0.006..0.007 rows=1 loops=1)
+         Index Cond: (booking_id = 500000)
+         Buffers: shared hit=3
+   ->  Index Scan using booking_part_2026_08_pkey on booking_part_2026_08 booking_part_7  (cost=0.29..8.31 rows=1 width=25) (actual time=0.004..0.004 rows=0 loops=1)
+         Index Cond: (booking_id = 500000)
+         Buffers: shared hit=2
+   ->  Index Scan using booking_part_2026_09_pkey on booking_part_2026_09 booking_part_8  (cost=0.29..8.31 rows=1 width=25) (actual time=0.002..0.002 rows=0 loops=1)
+         Index Cond: (booking_id = 500000)
+         Buffers: shared hit=2
+   ->  Index Scan using booking_part_2026_10_pkey on booking_part_2026_10 booking_part_9  (cost=0.29..8.31 rows=1 width=25) (actual time=0.002..0.002 rows=0 loops=1)
+         Index Cond: (booking_id = 500000)
+         Buffers: shared hit=2
+   ->  Index Scan using booking_part_2026_11_pkey on booking_part_2026_11 booking_part_10  (cost=0.29..8.31 rows=1 width=25) (actual time=0.002..0.002 rows=0 loops=1)
+         Index Cond: (booking_id = 500000)
+         Buffers: shared hit=2
+   ->  Index Scan using booking_part_2026_12_pkey on booking_part_2026_12 booking_part_11  (cost=0.29..8.31 rows=1 width=25) (actual time=0.004..0.004 rows=0 loops=1)
+         Index Cond: (booking_id = 500000)
+         Buffers: shared hit=2
+   ->  Seq Scan on booking_part_default booking_part_12  (cost=0.00..0.00 rows=1 width=48) (actual time=0.001..0.001 rows=0 loops=1)
+         Filter: (booking_id = 500000)
+ Planning:
+   Buffers: shared hit=39
+ Planning Time: 0.239 ms
+ Execution Time: 0.083 ms
+(41 rows)
+
+-- 4. Удаление старого месяца: DELETE против DROP партиции (оба откатываем)
+\timing on
+Timing is on.
+BEGIN;
+BEGIN
+Time: 0.041 ms
+DELETE FROM booking_part WHERE starts_at < '2026-03-01';
+DELETE 84000
+Time: 19.121 ms
+ROLLBACK;
+ROLLBACK
+Time: 0.079 ms
+BEGIN;
+BEGIN
+Time: 0.062 ms
+DROP TABLE booking_part_2026_02;
+DROP TABLE
+Time: 1.528 ms
+ROLLBACK;
+ROLLBACK
+Time: 0.073 ms
+\timing off
+Timing is off.
