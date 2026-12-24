@@ -1,0 +1,1271 @@
+
+====================================================================================================
+01_dirty_read.sql — Грязное чтение: видно ли чужое НЕзакоммиченное изменение
+Уровень изоляции: READ UNCOMMITTED
+====================================================================================================
+
+[A] A читает цену комнаты
+A> BEGIN; SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+   BEGIN
+   SET
+A> SELECT price_per_hour FROM room WHERE room_id = 1;
+    price_per_hour 
+   ----------------
+           1000.00
+   (1 row)
+
+            [B] B меняет цену, но ещё не фиксирует
+            B> BEGIN; SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+               BEGIN
+               SET
+            B> UPDATE room SET price_per_hour = 1500 WHERE room_id = 1;
+               UPDATE 1
+
+[A] A читает снова: видит ли 1500?
+A> SELECT price_per_hour FROM room WHERE room_id = 1;
+    price_per_hour 
+   ----------------
+           1000.00
+   (1 row)
+
+            [B] B передумал
+            B> ROLLBACK;
+               ROLLBACK
+
+A> COMMIT;
+   COMMIT
+
+Итог: аномалии нет
+
+====================================================================================================
+01_dirty_read.sql — Грязное чтение: видно ли чужое НЕзакоммиченное изменение
+Уровень изоляции: READ COMMITTED
+====================================================================================================
+
+[A] A читает цену комнаты
+A> BEGIN; SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
+   BEGIN
+   SET
+A> SELECT price_per_hour FROM room WHERE room_id = 1;
+    price_per_hour 
+   ----------------
+           1000.00
+   (1 row)
+
+            [B] B меняет цену, но ещё не фиксирует
+            B> BEGIN; SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
+               BEGIN
+               SET
+            B> UPDATE room SET price_per_hour = 1500 WHERE room_id = 1;
+               UPDATE 1
+
+[A] A читает снова: видит ли 1500?
+A> SELECT price_per_hour FROM room WHERE room_id = 1;
+    price_per_hour 
+   ----------------
+           1000.00
+   (1 row)
+
+            [B] B передумал
+            B> ROLLBACK;
+               ROLLBACK
+
+A> COMMIT;
+   COMMIT
+
+Итог: аномалии нет
+
+====================================================================================================
+02_non_repeatable_read.sql — Неповторяемое чтение: одна и та же строка прочитана дважды и дала разные значения
+Уровень изоляции: READ UNCOMMITTED
+====================================================================================================
+
+[A] A показывает клиенту цену комнаты
+A> BEGIN; SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+   BEGIN
+   SET
+A> SELECT price_per_hour FROM room WHERE room_id = 1;
+    price_per_hour 
+   ----------------
+           1000.00
+   (1 row)
+
+            [B] менеджер B поднимает цену и фиксирует
+            B> BEGIN; SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+               BEGIN
+               SET
+            B> UPDATE room SET price_per_hour = 1500 WHERE room_id = 1;
+               UPDATE 1
+            B> COMMIT;
+               COMMIT
+
+[A] A перечитывает цену, чтобы посчитать total_price
+A> SELECT price_per_hour FROM room WHERE room_id = 1;
+    price_per_hour 
+   ----------------
+           1500.00
+   (1 row)
+
+A> COMMIT;
+   COMMIT
+
+Итог: АНОМАЛИЯ: цена изменилась внутри одной транзакции
+
+====================================================================================================
+02_non_repeatable_read.sql — Неповторяемое чтение: одна и та же строка прочитана дважды и дала разные значения
+Уровень изоляции: READ COMMITTED
+====================================================================================================
+
+[A] A показывает клиенту цену комнаты
+A> BEGIN; SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
+   BEGIN
+   SET
+A> SELECT price_per_hour FROM room WHERE room_id = 1;
+    price_per_hour 
+   ----------------
+           1000.00
+   (1 row)
+
+            [B] менеджер B поднимает цену и фиксирует
+            B> BEGIN; SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
+               BEGIN
+               SET
+            B> UPDATE room SET price_per_hour = 1500 WHERE room_id = 1;
+               UPDATE 1
+            B> COMMIT;
+               COMMIT
+
+[A] A перечитывает цену, чтобы посчитать total_price
+A> SELECT price_per_hour FROM room WHERE room_id = 1;
+    price_per_hour 
+   ----------------
+           1500.00
+   (1 row)
+
+A> COMMIT;
+   COMMIT
+
+Итог: АНОМАЛИЯ: цена изменилась внутри одной транзакции
+
+====================================================================================================
+02_non_repeatable_read.sql — Неповторяемое чтение: одна и та же строка прочитана дважды и дала разные значения
+Уровень изоляции: REPEATABLE READ
+====================================================================================================
+
+[A] A показывает клиенту цену комнаты
+A> BEGIN; SET TRANSACTION ISOLATION LEVEL REPEATABLE READ;
+   BEGIN
+   SET
+A> SELECT price_per_hour FROM room WHERE room_id = 1;
+    price_per_hour 
+   ----------------
+           1000.00
+   (1 row)
+
+            [B] менеджер B поднимает цену и фиксирует
+            B> BEGIN; SET TRANSACTION ISOLATION LEVEL REPEATABLE READ;
+               BEGIN
+               SET
+            B> UPDATE room SET price_per_hour = 1500 WHERE room_id = 1;
+               UPDATE 1
+            B> COMMIT;
+               COMMIT
+
+[A] A перечитывает цену, чтобы посчитать total_price
+A> SELECT price_per_hour FROM room WHERE room_id = 1;
+    price_per_hour 
+   ----------------
+           1000.00
+   (1 row)
+
+A> COMMIT;
+   COMMIT
+
+Итог: аномалии нет
+
+====================================================================================================
+02_non_repeatable_read.sql — Неповторяемое чтение: одна и та же строка прочитана дважды и дала разные значения
+Уровень изоляции: SERIALIZABLE
+====================================================================================================
+
+[A] A показывает клиенту цену комнаты
+A> BEGIN; SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;
+   BEGIN
+   SET
+A> SELECT price_per_hour FROM room WHERE room_id = 1;
+    price_per_hour 
+   ----------------
+           1000.00
+   (1 row)
+
+            [B] менеджер B поднимает цену и фиксирует
+            B> BEGIN; SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;
+               BEGIN
+               SET
+            B> UPDATE room SET price_per_hour = 1500 WHERE room_id = 1;
+               UPDATE 1
+            B> COMMIT;
+               COMMIT
+
+[A] A перечитывает цену, чтобы посчитать total_price
+A> SELECT price_per_hour FROM room WHERE room_id = 1;
+    price_per_hour 
+   ----------------
+           1000.00
+   (1 row)
+
+A> COMMIT;
+   COMMIT
+
+Итог: аномалии нет
+
+====================================================================================================
+03_phantom_read.sql — Фантомное чтение: то же условие WHERE вернуло новый набор строк
+Уровень изоляции: READ UNCOMMITTED
+====================================================================================================
+
+[A] A считает брони и выручку комнаты за день
+A> BEGIN; SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+   BEGIN
+   SET
+A> SELECT count(*) AS bookings, sum(total_price) AS revenue FROM booking
+   WHERE room_id = 1 AND starts_at >= '2027-03-01' AND starts_at < '2027-03-02';
+    bookings | revenue 
+   ----------+---------
+           1 | 1000.00
+   (1 row)
+
+            [B] B добавляет бронь на тот же день и фиксирует
+            B> BEGIN; SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+               BEGIN
+               SET
+            B> INSERT INTO booking (room_id, user_id, starts_at, ends_at, status, total_price)
+               VALUES (1, 2, '2027-03-01 14:00', '2027-03-01 16:00', 'confirmed', 2000);
+               INSERT 0 1
+            B> COMMIT;
+               COMMIT
+
+[A] A повторяет тот же запрос
+A> SELECT count(*) AS bookings, sum(total_price) AS revenue FROM booking
+   WHERE room_id = 1 AND starts_at >= '2027-03-01' AND starts_at < '2027-03-02';
+    bookings | revenue 
+   ----------+---------
+           2 | 3000.00
+   (1 row)
+
+A> COMMIT;
+   COMMIT
+
+Итог: АНОМАЛИЯ: в выборке появилась новая строка
+
+====================================================================================================
+03_phantom_read.sql — Фантомное чтение: то же условие WHERE вернуло новый набор строк
+Уровень изоляции: READ COMMITTED
+====================================================================================================
+
+[A] A считает брони и выручку комнаты за день
+A> BEGIN; SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
+   BEGIN
+   SET
+A> SELECT count(*) AS bookings, sum(total_price) AS revenue FROM booking
+   WHERE room_id = 1 AND starts_at >= '2027-03-01' AND starts_at < '2027-03-02';
+    bookings | revenue 
+   ----------+---------
+           1 | 1000.00
+   (1 row)
+
+            [B] B добавляет бронь на тот же день и фиксирует
+            B> BEGIN; SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
+               BEGIN
+               SET
+            B> INSERT INTO booking (room_id, user_id, starts_at, ends_at, status, total_price)
+               VALUES (1, 2, '2027-03-01 14:00', '2027-03-01 16:00', 'confirmed', 2000);
+               INSERT 0 1
+            B> COMMIT;
+               COMMIT
+
+[A] A повторяет тот же запрос
+A> SELECT count(*) AS bookings, sum(total_price) AS revenue FROM booking
+   WHERE room_id = 1 AND starts_at >= '2027-03-01' AND starts_at < '2027-03-02';
+    bookings | revenue 
+   ----------+---------
+           2 | 3000.00
+   (1 row)
+
+A> COMMIT;
+   COMMIT
+
+Итог: АНОМАЛИЯ: в выборке появилась новая строка
+
+====================================================================================================
+03_phantom_read.sql — Фантомное чтение: то же условие WHERE вернуло новый набор строк
+Уровень изоляции: REPEATABLE READ
+====================================================================================================
+
+[A] A считает брони и выручку комнаты за день
+A> BEGIN; SET TRANSACTION ISOLATION LEVEL REPEATABLE READ;
+   BEGIN
+   SET
+A> SELECT count(*) AS bookings, sum(total_price) AS revenue FROM booking
+   WHERE room_id = 1 AND starts_at >= '2027-03-01' AND starts_at < '2027-03-02';
+    bookings | revenue 
+   ----------+---------
+           1 | 1000.00
+   (1 row)
+
+            [B] B добавляет бронь на тот же день и фиксирует
+            B> BEGIN; SET TRANSACTION ISOLATION LEVEL REPEATABLE READ;
+               BEGIN
+               SET
+            B> INSERT INTO booking (room_id, user_id, starts_at, ends_at, status, total_price)
+               VALUES (1, 2, '2027-03-01 14:00', '2027-03-01 16:00', 'confirmed', 2000);
+               INSERT 0 1
+            B> COMMIT;
+               COMMIT
+
+[A] A повторяет тот же запрос
+A> SELECT count(*) AS bookings, sum(total_price) AS revenue FROM booking
+   WHERE room_id = 1 AND starts_at >= '2027-03-01' AND starts_at < '2027-03-02';
+    bookings | revenue 
+   ----------+---------
+           1 | 1000.00
+   (1 row)
+
+A> COMMIT;
+   COMMIT
+
+Итог: аномалии нет
+
+====================================================================================================
+03_phantom_read.sql — Фантомное чтение: то же условие WHERE вернуло новый набор строк
+Уровень изоляции: SERIALIZABLE
+====================================================================================================
+
+[A] A считает брони и выручку комнаты за день
+A> BEGIN; SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;
+   BEGIN
+   SET
+A> SELECT count(*) AS bookings, sum(total_price) AS revenue FROM booking
+   WHERE room_id = 1 AND starts_at >= '2027-03-01' AND starts_at < '2027-03-02';
+    bookings | revenue 
+   ----------+---------
+           1 | 1000.00
+   (1 row)
+
+            [B] B добавляет бронь на тот же день и фиксирует
+            B> BEGIN; SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;
+               BEGIN
+               SET
+            B> INSERT INTO booking (room_id, user_id, starts_at, ends_at, status, total_price)
+               VALUES (1, 2, '2027-03-01 14:00', '2027-03-01 16:00', 'confirmed', 2000);
+               INSERT 0 1
+            B> COMMIT;
+               COMMIT
+
+[A] A повторяет тот же запрос
+A> SELECT count(*) AS bookings, sum(total_price) AS revenue FROM booking
+   WHERE room_id = 1 AND starts_at >= '2027-03-01' AND starts_at < '2027-03-02';
+    bookings | revenue 
+   ----------+---------
+           1 | 1000.00
+   (1 row)
+
+A> COMMIT;
+   COMMIT
+
+Итог: аномалии нет
+
+====================================================================================================
+04_lost_update.sql — Потерянное обновление: оба прочитали 1000, A прибавил 100, B прибавил 200 — должно быть 1300
+Уровень изоляции: READ UNCOMMITTED
+====================================================================================================
+
+[A] A читает цену: 1000
+A> BEGIN; SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+   BEGIN
+   SET
+A> SELECT price_per_hour FROM room WHERE room_id = 1;
+    price_per_hour 
+   ----------------
+           1000.00
+   (1 row)
+
+            [B] B читает ту же цену: 1000
+            B> BEGIN; SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+               BEGIN
+               SET
+            B> SELECT price_per_hour FROM room WHERE room_id = 1;
+                price_per_hour 
+               ----------------
+                       1000.00
+               (1 row)
+
+[A] приложение A посчитало 1000 + 100 и пишет готовое число
+A> UPDATE room SET price_per_hour = 1100 WHERE room_id = 1;
+   UPDATE 1
+
+            [B] приложение B посчитало 1000 + 200 и пишет готовое число
+            B> UPDATE room SET price_per_hour = 1200 WHERE room_id = 1;
+               ... ждёт: B (pid 6094) заблокирован сессией A, wait_event = Lock/transactionid
+
+A> COMMIT;
+   COMMIT
+            B: ожидание закончилось
+               UPDATE 1
+
+            B> COMMIT;
+               COMMIT
+
+[check] итоговая цена
+> SELECT price_per_hour FROM room WHERE room_id = 1;
+    price_per_hour 
+   ----------------
+           1200.00
+   (1 row)
+
+Итог: АНОМАЛИЯ: одно из двух изменений затёрто
+
+====================================================================================================
+04_lost_update.sql — Потерянное обновление: оба прочитали 1000, A прибавил 100, B прибавил 200 — должно быть 1300
+Уровень изоляции: READ COMMITTED
+====================================================================================================
+
+[A] A читает цену: 1000
+A> BEGIN; SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
+   BEGIN
+   SET
+A> SELECT price_per_hour FROM room WHERE room_id = 1;
+    price_per_hour 
+   ----------------
+           1000.00
+   (1 row)
+
+            [B] B читает ту же цену: 1000
+            B> BEGIN; SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
+               BEGIN
+               SET
+            B> SELECT price_per_hour FROM room WHERE room_id = 1;
+                price_per_hour 
+               ----------------
+                       1000.00
+               (1 row)
+
+[A] приложение A посчитало 1000 + 100 и пишет готовое число
+A> UPDATE room SET price_per_hour = 1100 WHERE room_id = 1;
+   UPDATE 1
+
+            [B] приложение B посчитало 1000 + 200 и пишет готовое число
+            B> UPDATE room SET price_per_hour = 1200 WHERE room_id = 1;
+               ... ждёт: B (pid 6117) заблокирован сессией A, wait_event = Lock/transactionid
+
+A> COMMIT;
+   COMMIT
+            B: ожидание закончилось
+               UPDATE 1
+
+            B> COMMIT;
+               COMMIT
+
+[check] итоговая цена
+> SELECT price_per_hour FROM room WHERE room_id = 1;
+    price_per_hour 
+   ----------------
+           1200.00
+   (1 row)
+
+Итог: АНОМАЛИЯ: одно из двух изменений затёрто
+
+====================================================================================================
+04_lost_update.sql — Потерянное обновление: оба прочитали 1000, A прибавил 100, B прибавил 200 — должно быть 1300
+Уровень изоляции: REPEATABLE READ
+====================================================================================================
+
+[A] A читает цену: 1000
+A> BEGIN; SET TRANSACTION ISOLATION LEVEL REPEATABLE READ;
+   BEGIN
+   SET
+A> SELECT price_per_hour FROM room WHERE room_id = 1;
+    price_per_hour 
+   ----------------
+           1000.00
+   (1 row)
+
+            [B] B читает ту же цену: 1000
+            B> BEGIN; SET TRANSACTION ISOLATION LEVEL REPEATABLE READ;
+               BEGIN
+               SET
+            B> SELECT price_per_hour FROM room WHERE room_id = 1;
+                price_per_hour 
+               ----------------
+                       1000.00
+               (1 row)
+
+[A] приложение A посчитало 1000 + 100 и пишет готовое число
+A> UPDATE room SET price_per_hour = 1100 WHERE room_id = 1;
+   UPDATE 1
+
+            [B] приложение B посчитало 1000 + 200 и пишет готовое число
+            B> UPDATE room SET price_per_hour = 1200 WHERE room_id = 1;
+               ... ждёт: B (pid 6146) заблокирован сессией A, wait_event = Lock/transactionid
+
+A> COMMIT;
+   COMMIT
+            B: ожидание закончилось
+               ERROR:  could not serialize access due to concurrent update
+               (SQLSTATE 40001)
+
+            B> COMMIT;
+               ROLLBACK
+
+[check] итоговая цена
+> SELECT price_per_hour FROM room WHERE room_id = 1;
+    price_per_hour 
+   ----------------
+           1100.00
+   (1 row)
+
+Итог: аномалии нет, СУБД вернула ошибку 40001
+
+====================================================================================================
+04_lost_update.sql — Потерянное обновление: оба прочитали 1000, A прибавил 100, B прибавил 200 — должно быть 1300
+Уровень изоляции: SERIALIZABLE
+====================================================================================================
+
+[A] A читает цену: 1000
+A> BEGIN; SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;
+   BEGIN
+   SET
+A> SELECT price_per_hour FROM room WHERE room_id = 1;
+    price_per_hour 
+   ----------------
+           1000.00
+   (1 row)
+
+            [B] B читает ту же цену: 1000
+            B> BEGIN; SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;
+               BEGIN
+               SET
+            B> SELECT price_per_hour FROM room WHERE room_id = 1;
+                price_per_hour 
+               ----------------
+                       1000.00
+               (1 row)
+
+[A] приложение A посчитало 1000 + 100 и пишет готовое число
+A> UPDATE room SET price_per_hour = 1100 WHERE room_id = 1;
+   UPDATE 1
+
+            [B] приложение B посчитало 1000 + 200 и пишет готовое число
+            B> UPDATE room SET price_per_hour = 1200 WHERE room_id = 1;
+               ... ждёт: B (pid 6166) заблокирован сессией A, wait_event = Lock/transactionid
+
+A> COMMIT;
+   COMMIT
+            B: ожидание закончилось
+               ERROR:  could not serialize access due to concurrent update
+               (SQLSTATE 40001)
+
+            B> COMMIT;
+               ROLLBACK
+
+[check] итоговая цена
+> SELECT price_per_hour FROM room WHERE room_id = 1;
+    price_per_hour 
+   ----------------
+           1100.00
+   (1 row)
+
+Итог: аномалии нет, СУБД вернула ошибку 40001
+
+====================================================================================================
+05_lost_update_fix.sql — Потерянное обновление: лечение на READ COMMITTED через SELECT ... FOR UPDATE
+Уровень изоляции: READ COMMITTED
+====================================================================================================
+
+[A] A читает цену и сразу блокирует строку
+A> BEGIN; SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
+   BEGIN
+   SET
+A> SELECT price_per_hour FROM room WHERE room_id = 1 FOR UPDATE;
+    price_per_hour 
+   ----------------
+           1000.00
+   (1 row)
+
+            [B] B хочет прочитать ту же строку FOR UPDATE — и ждёт A
+            B> BEGIN; SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
+               BEGIN
+               SET
+            B> SELECT price_per_hour FROM room WHERE room_id = 1 FOR UPDATE;
+               ... ждёт: B (pid 6187) заблокирован сессией A, wait_event = Lock/transactionid
+
+[A] 1000 + 100
+A> UPDATE room SET price_per_hour = 1100 WHERE room_id = 1;
+   UPDATE 1
+A> COMMIT;
+   COMMIT
+            B: ожидание закончилось
+                price_per_hour 
+               ----------------
+                       1100.00
+               (1 row)
+
+            [B] B дождался и увидел уже 1100, поэтому пишет 1100 + 200
+            B> UPDATE room SET price_per_hour = 1300 WHERE room_id = 1;
+               UPDATE 1
+            B> COMMIT;
+               COMMIT
+
+[check] итоговая цена
+> SELECT price_per_hour FROM room WHERE room_id = 1;
+    price_per_hour 
+   ----------------
+           1300.00
+   (1 row)
+
+Итог: аномалии нет
+
+====================================================================================================
+06_write_skew.sql — Аномалия сериализации (write skew): «проверил, что свободно, — вставил» без блокировок
+Уровень изоляции: READ UNCOMMITTED
+====================================================================================================
+
+[A] A проверяет, свободна ли комната 10:00–12:00
+A> BEGIN; SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+   BEGIN
+   SET
+A> SELECT count(*) AS conflicts FROM booking_plain
+   WHERE room_id = 1 AND status IN ('pending', 'confirmed')
+     AND tstzrange(starts_at, ends_at) && tstzrange('2027-03-01 10:00', '2027-03-01 12:00');
+    conflicts 
+   -----------
+            0
+   (1 row)
+
+            [B] B проверяет 11:00–13:00: брони A ещё нет
+            B> BEGIN; SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+               BEGIN
+               SET
+            B> SELECT count(*) AS conflicts FROM booking_plain
+               WHERE room_id = 1 AND status IN ('pending', 'confirmed')
+                 AND tstzrange(starts_at, ends_at) && tstzrange('2027-03-01 11:00', '2027-03-01 13:00');
+                conflicts 
+               -----------
+                        0
+               (1 row)
+
+[A] «свободно» → вставляет
+A> INSERT INTO booking_plain (room_id, user_id, starts_at, ends_at, total_price)
+   VALUES (1, 1, '2027-03-01 10:00', '2027-03-01 12:00', 2000);
+   INSERT 0 1
+
+            [B] «свободно» → вставляет
+            B> INSERT INTO booking_plain (room_id, user_id, starts_at, ends_at, total_price)
+               VALUES (1, 2, '2027-03-01 11:00', '2027-03-01 13:00', 2000);
+               INSERT 0 1
+
+A> COMMIT;
+   COMMIT
+
+            B> COMMIT;
+               COMMIT
+
+[check] пар пересекающихся броней
+> SELECT count(*) FROM double_bookings;
+    count 
+   -------
+        1
+   (1 row)
+
+Итог: АНОМАЛИЯ: двойная бронь
+
+====================================================================================================
+06_write_skew.sql — Аномалия сериализации (write skew): «проверил, что свободно, — вставил» без блокировок
+Уровень изоляции: READ COMMITTED
+====================================================================================================
+
+[A] A проверяет, свободна ли комната 10:00–12:00
+A> BEGIN; SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
+   BEGIN
+   SET
+A> SELECT count(*) AS conflicts FROM booking_plain
+   WHERE room_id = 1 AND status IN ('pending', 'confirmed')
+     AND tstzrange(starts_at, ends_at) && tstzrange('2027-03-01 10:00', '2027-03-01 12:00');
+    conflicts 
+   -----------
+            0
+   (1 row)
+
+            [B] B проверяет 11:00–13:00: брони A ещё нет
+            B> BEGIN; SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
+               BEGIN
+               SET
+            B> SELECT count(*) AS conflicts FROM booking_plain
+               WHERE room_id = 1 AND status IN ('pending', 'confirmed')
+                 AND tstzrange(starts_at, ends_at) && tstzrange('2027-03-01 11:00', '2027-03-01 13:00');
+                conflicts 
+               -----------
+                        0
+               (1 row)
+
+[A] «свободно» → вставляет
+A> INSERT INTO booking_plain (room_id, user_id, starts_at, ends_at, total_price)
+   VALUES (1, 1, '2027-03-01 10:00', '2027-03-01 12:00', 2000);
+   INSERT 0 1
+
+            [B] «свободно» → вставляет
+            B> INSERT INTO booking_plain (room_id, user_id, starts_at, ends_at, total_price)
+               VALUES (1, 2, '2027-03-01 11:00', '2027-03-01 13:00', 2000);
+               INSERT 0 1
+
+A> COMMIT;
+   COMMIT
+
+            B> COMMIT;
+               COMMIT
+
+[check] пар пересекающихся броней
+> SELECT count(*) FROM double_bookings;
+    count 
+   -------
+        1
+   (1 row)
+
+Итог: АНОМАЛИЯ: двойная бронь
+
+====================================================================================================
+06_write_skew.sql — Аномалия сериализации (write skew): «проверил, что свободно, — вставил» без блокировок
+Уровень изоляции: REPEATABLE READ
+====================================================================================================
+
+[A] A проверяет, свободна ли комната 10:00–12:00
+A> BEGIN; SET TRANSACTION ISOLATION LEVEL REPEATABLE READ;
+   BEGIN
+   SET
+A> SELECT count(*) AS conflicts FROM booking_plain
+   WHERE room_id = 1 AND status IN ('pending', 'confirmed')
+     AND tstzrange(starts_at, ends_at) && tstzrange('2027-03-01 10:00', '2027-03-01 12:00');
+    conflicts 
+   -----------
+            0
+   (1 row)
+
+            [B] B проверяет 11:00–13:00: брони A ещё нет
+            B> BEGIN; SET TRANSACTION ISOLATION LEVEL REPEATABLE READ;
+               BEGIN
+               SET
+            B> SELECT count(*) AS conflicts FROM booking_plain
+               WHERE room_id = 1 AND status IN ('pending', 'confirmed')
+                 AND tstzrange(starts_at, ends_at) && tstzrange('2027-03-01 11:00', '2027-03-01 13:00');
+                conflicts 
+               -----------
+                        0
+               (1 row)
+
+[A] «свободно» → вставляет
+A> INSERT INTO booking_plain (room_id, user_id, starts_at, ends_at, total_price)
+   VALUES (1, 1, '2027-03-01 10:00', '2027-03-01 12:00', 2000);
+   INSERT 0 1
+
+            [B] «свободно» → вставляет
+            B> INSERT INTO booking_plain (room_id, user_id, starts_at, ends_at, total_price)
+               VALUES (1, 2, '2027-03-01 11:00', '2027-03-01 13:00', 2000);
+               INSERT 0 1
+
+A> COMMIT;
+   COMMIT
+
+            B> COMMIT;
+               COMMIT
+
+[check] пар пересекающихся броней
+> SELECT count(*) FROM double_bookings;
+    count 
+   -------
+        1
+   (1 row)
+
+Итог: АНОМАЛИЯ: двойная бронь
+
+====================================================================================================
+06_write_skew.sql — Аномалия сериализации (write skew): «проверил, что свободно, — вставил» без блокировок
+Уровень изоляции: SERIALIZABLE
+====================================================================================================
+
+[A] A проверяет, свободна ли комната 10:00–12:00
+A> BEGIN; SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;
+   BEGIN
+   SET
+A> SELECT count(*) AS conflicts FROM booking_plain
+   WHERE room_id = 1 AND status IN ('pending', 'confirmed')
+     AND tstzrange(starts_at, ends_at) && tstzrange('2027-03-01 10:00', '2027-03-01 12:00');
+    conflicts 
+   -----------
+            0
+   (1 row)
+
+            [B] B проверяет 11:00–13:00: брони A ещё нет
+            B> BEGIN; SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;
+               BEGIN
+               SET
+            B> SELECT count(*) AS conflicts FROM booking_plain
+               WHERE room_id = 1 AND status IN ('pending', 'confirmed')
+                 AND tstzrange(starts_at, ends_at) && tstzrange('2027-03-01 11:00', '2027-03-01 13:00');
+                conflicts 
+               -----------
+                        0
+               (1 row)
+
+[A] «свободно» → вставляет
+A> INSERT INTO booking_plain (room_id, user_id, starts_at, ends_at, total_price)
+   VALUES (1, 1, '2027-03-01 10:00', '2027-03-01 12:00', 2000);
+   INSERT 0 1
+
+            [B] «свободно» → вставляет
+            B> INSERT INTO booking_plain (room_id, user_id, starts_at, ends_at, total_price)
+               VALUES (1, 2, '2027-03-01 11:00', '2027-03-01 13:00', 2000);
+               INSERT 0 1
+
+A> COMMIT;
+   COMMIT
+
+            B> COMMIT;
+               ERROR:  could not serialize access due to read/write dependencies among transactions
+               DETAIL:  Reason code: Canceled on identification as a pivot, during commit attempt.
+               HINT:  The transaction might succeed if retried.
+               (SQLSTATE 40001)
+
+[check] пар пересекающихся броней
+> SELECT count(*) FROM double_bookings;
+    count 
+   -------
+        0
+   (1 row)
+
+Итог: аномалии нет, СУБД вернула ошибку 40001
+
+====================================================================================================
+07_deadlock.sql — Deadlock: две транзакции меняют цены комнат 1 и 2 в разном порядке
+Уровень изоляции: READ COMMITTED
+====================================================================================================
+
+[A] A меняет комнату 1
+A> SET log_lock_waits = on;
+   SET
+A> BEGIN; SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
+   BEGIN
+   SET
+A> UPDATE room SET price_per_hour = price_per_hour + 100 WHERE room_id = 1;
+   UPDATE 1
+
+            [B] B меняет комнату 2
+            B> SET log_lock_waits = on;
+               SET
+            B> BEGIN; SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
+               BEGIN
+               SET
+            B> UPDATE room SET price_per_hour = price_per_hour + 200 WHERE room_id = 2;
+               UPDATE 1
+
+[A] A хочет комнату 2 — её держит B
+A> UPDATE room SET price_per_hour = price_per_hour + 100 WHERE room_id = 2;
+   ... ждёт: A (pid 6294) заблокирован сессией B, wait_event = Lock/transactionid
+
+            [B] B хочет комнату 1 — её держит A: круг замкнулся
+            B> UPDATE room SET price_per_hour = price_per_hour + 200 WHERE room_id = 1;
+               UPDATE 1
+A: ожидание закончилось
+   ERROR:  deadlock detected
+   DETAIL:  Process 6294 waits for ShareLock on transaction 1707864; blocked by process 6301.
+   Process 6301 waits for ShareLock on transaction 1707863; blocked by process 6294.
+   HINT:  See server log for query details.
+   CONTEXT:  while updating tuple (0,108) in relation "room"
+   (SQLSTATE 40P01)
+
+A> COMMIT;
+   ROLLBACK
+
+            B> COMMIT;
+               COMMIT
+
+[check] прошли изменения только одной из транзакций
+> SELECT room_id, price_per_hour FROM room WHERE room_id IN (1, 2) ORDER BY room_id;
+    room_id | price_per_hour 
+   ---------+----------------
+          1 |        1200.00
+          2 |        1200.00
+   (2 rows)
+
+--- лог сервера (docker compose logs db) ---
+2026-12-24 15:08:58.615 UTC [6294] LOG:  process 6294 detected deadlock while waiting for ShareLock on transaction 1707864 after 1005.729 ms
+2026-12-24 15:08:58.615 UTC [6294] DETAIL:  Process holding the lock: 6301. Wait queue: .
+2026-12-24 15:08:58.615 UTC [6294] CONTEXT:  while updating tuple (0,108) in relation "room"
+2026-12-24 15:08:58.615 UTC [6294] STATEMENT:  UPDATE room SET price_per_hour = price_per_hour + 100 WHERE room_id = 2;
+2026-12-24 15:08:58.615 UTC [6294] ERROR:  deadlock detected
+2026-12-24 15:08:58.615 UTC [6294] DETAIL:  Process 6294 waits for ShareLock on transaction 1707864; blocked by process 6301.
+	Process 6301 waits for ShareLock on transaction 1707863; blocked by process 6294.
+	Process 6294: UPDATE room SET price_per_hour = price_per_hour + 100 WHERE room_id = 2;
+	Process 6301: UPDATE room SET price_per_hour = price_per_hour + 200 WHERE room_id = 1;
+2026-12-24 15:08:58.615 UTC [6294] HINT:  See server log for query details.
+2026-12-24 15:08:58.615 UTC [6294] CONTEXT:  while updating tuple (0,108) in relation "room"
+2026-12-24 15:08:58.615 UTC [6294] STATEMENT:  UPDATE room SET price_per_hour = price_per_hour + 100 WHERE room_id = 2;
+
+Итог: СУБД вернула ошибку 40P01
+
+====================================================================================================
+08_deadlock_fix.sql — Deadlock: лечение — обе транзакции берут блокировки в одном порядке (по room_id)
+Уровень изоляции: READ COMMITTED
+====================================================================================================
+
+[A] A сразу блокирует все нужные комнаты по возрастанию room_id
+A> BEGIN; SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
+   BEGIN
+   SET
+A> SELECT room_id FROM room WHERE room_id IN (1, 2) ORDER BY room_id FOR UPDATE;
+    room_id 
+   ---------
+          1
+          2
+   (2 rows)
+
+            [B] B перечислил комнаты в другом порядке, но ORDER BY выравнивает: ждёт на комнате 1
+            B> BEGIN; SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
+               BEGIN
+               SET
+            B> SELECT room_id FROM room WHERE room_id IN (2, 1) ORDER BY room_id FOR UPDATE;
+               ... ждёт: B (pid 6330) заблокирован сессией A, wait_event = Lock/transactionid
+
+[A] теперь порядок самих UPDATE не важен
+A> UPDATE room SET price_per_hour = price_per_hour + 100 WHERE room_id = 1;
+   UPDATE 1
+A> UPDATE room SET price_per_hour = price_per_hour + 100 WHERE room_id = 2;
+   UPDATE 1
+A> COMMIT;
+   COMMIT
+            B: ожидание закончилось
+                room_id 
+               ---------
+                      1
+                      2
+               (2 rows)
+
+            [B] B просто дождался своей очереди
+            B> UPDATE room SET price_per_hour = price_per_hour + 200 WHERE room_id = 2;
+               UPDATE 1
+            B> UPDATE room SET price_per_hour = price_per_hour + 200 WHERE room_id = 1;
+               UPDATE 1
+            B> COMMIT;
+               COMMIT
+
+[check] оба изменения на месте в обеих комнатах
+> SELECT price_per_hour FROM room WHERE room_id IN (1, 2) ORDER BY room_id;
+    price_per_hour 
+   ----------------
+           1300.00
+           1300.00
+   (2 rows)
+
+Итог: аномалии нет
+
+====================================================================================================
+09_for_update_wrong.sql — Подход 1, НЕПРАВИЛЬНО: FOR UPDATE по самим броням. Пока слот свободен, блокировать нечего
+Уровень изоляции: READ COMMITTED
+====================================================================================================
+
+[A] A ищет пересекающиеся брони FOR UPDATE: 0 строк, то есть 0 блокировок
+A> BEGIN; SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
+   BEGIN
+   SET
+A> SELECT booking_id FROM booking_plain
+   WHERE room_id = 1 AND status IN ('pending', 'confirmed')
+     AND tstzrange(starts_at, ends_at) && tstzrange('2027-03-01 10:00', '2027-03-01 12:00')
+   FOR UPDATE;
+    booking_id 
+   ------------
+   (0 rows)
+
+            [B] B делает то же самое и НЕ ждёт
+            B> BEGIN; SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
+               BEGIN
+               SET
+            B> SELECT booking_id FROM booking_plain
+               WHERE room_id = 1 AND status IN ('pending', 'confirmed')
+                 AND tstzrange(starts_at, ends_at) && tstzrange('2027-03-01 11:00', '2027-03-01 13:00')
+               FOR UPDATE;
+                booking_id 
+               ------------
+               (0 rows)
+
+A> INSERT INTO booking_plain (room_id, user_id, starts_at, ends_at, total_price)
+   VALUES (1, 1, '2027-03-01 10:00', '2027-03-01 12:00', 2000);
+   INSERT 0 1
+A> COMMIT;
+   COMMIT
+
+            B> INSERT INTO booking_plain (room_id, user_id, starts_at, ends_at, total_price)
+               VALUES (1, 2, '2027-03-01 11:00', '2027-03-01 13:00', 2000);
+               INSERT 0 1
+            B> COMMIT;
+               COMMIT
+
+[check] пар пересекающихся броней
+> SELECT count(*) FROM double_bookings;
+    count 
+   -------
+        1
+   (1 row)
+
+Итог: АНОМАЛИЯ: двойная бронь
+
+====================================================================================================
+10_for_update.sql — Подход 1: SELECT ... FOR UPDATE по строке комнаты, затем проверка пересечения
+Уровень изоляции: READ COMMITTED
+====================================================================================================
+
+[A] A блокирует комнату, проверяет, вставляет
+A> BEGIN; SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
+   BEGIN
+   SET
+A> SELECT room_id FROM room WHERE room_id = 1 FOR UPDATE;
+    room_id 
+   ---------
+          1
+   (1 row)
+A> SELECT count(*) AS conflicts FROM booking_plain
+   WHERE room_id = 1 AND status IN ('pending', 'confirmed')
+     AND tstzrange(starts_at, ends_at) && tstzrange('2027-03-01 10:00', '2027-03-01 12:00');
+    conflicts 
+   -----------
+            0
+   (1 row)
+A> INSERT INTO booking_plain (room_id, user_id, starts_at, ends_at, total_price)
+   VALUES (1, 1, '2027-03-01 10:00', '2027-03-01 12:00', 2000);
+   INSERT 0 1
+
+            [B] B хочет ту же комнату и встаёт в очередь
+            B> BEGIN; SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
+               BEGIN
+               SET
+            B> SELECT room_id FROM room WHERE room_id = 1 FOR UPDATE;
+               ... ждёт: B (pid 6374) заблокирован сессией A, wait_event = Lock/transactionid
+
+[A] A фиксирует и отпускает комнату
+A> COMMIT;
+   COMMIT
+            B: ожидание закончилось
+                room_id 
+               ---------
+                      1
+               (1 row)
+
+            [B] B проверяет пересечение: на READ COMMITTED новый запрос видит бронь A (1), приложение отказывает
+            B> SELECT count(*) AS conflicts FROM booking_plain
+               WHERE room_id = 1 AND status IN ('pending', 'confirmed')
+                 AND tstzrange(starts_at, ends_at) && tstzrange('2027-03-01 11:00', '2027-03-01 13:00');
+                conflicts 
+               -----------
+                        1
+               (1 row)
+
+            B> ROLLBACK;
+               ROLLBACK
+
+Итог: аномалии нет
+
+====================================================================================================
+10_for_update.sql — Подход 1: SELECT ... FOR UPDATE по строке комнаты, затем проверка пересечения
+Уровень изоляции: REPEATABLE READ
+====================================================================================================
+
+[A] A блокирует комнату, проверяет, вставляет
+A> BEGIN; SET TRANSACTION ISOLATION LEVEL REPEATABLE READ;
+   BEGIN
+   SET
+A> SELECT room_id FROM room WHERE room_id = 1 FOR UPDATE;
+    room_id 
+   ---------
+          1
+   (1 row)
+A> SELECT count(*) AS conflicts FROM booking_plain
+   WHERE room_id = 1 AND status IN ('pending', 'confirmed')
+     AND tstzrange(starts_at, ends_at) && tstzrange('2027-03-01 10:00', '2027-03-01 12:00');
+    conflicts 
+   -----------
+            0
+   (1 row)
+A> INSERT INTO booking_plain (room_id, user_id, starts_at, ends_at, total_price)
+   VALUES (1, 1, '2027-03-01 10:00', '2027-03-01 12:00', 2000);
+   INSERT 0 1
+
+            [B] B хочет ту же комнату и встаёт в очередь
+            B> BEGIN; SET TRANSACTION ISOLATION LEVEL REPEATABLE READ;
+               BEGIN
+               SET
+            B> SELECT room_id FROM room WHERE room_id = 1 FOR UPDATE;
+               ... ждёт: B (pid 6403) заблокирован сессией A, wait_event = Lock/transactionid
+
+[A] A фиксирует и отпускает комнату
+A> COMMIT;
+   COMMIT
+            B: ожидание закончилось
+                room_id 
+               ---------
+                      1
+               (1 row)
+
+            [B] B проверяет пересечение: на READ COMMITTED новый запрос видит бронь A (1), приложение отказывает
+            B> SELECT count(*) AS conflicts FROM booking_plain
+               WHERE room_id = 1 AND status IN ('pending', 'confirmed')
+                 AND tstzrange(starts_at, ends_at) && tstzrange('2027-03-01 11:00', '2027-03-01 13:00');
+                conflicts 
+               -----------
+                        0
+               (1 row)
+
+            B> ROLLBACK;
+               ROLLBACK
+
+Итог: АНОМАЛИЯ: B не увидел бронь A и вставил бы двойную
+
+====================================================================================================
+11_exclude.sql — Подход 2: EXCLUDE constraint. Проверки в приложении нет, второй INSERT отклоняет сама БД
+Уровень изоляции: READ COMMITTED
+====================================================================================================
+
+[A] A просто вставляет бронь
+A> BEGIN; SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
+   BEGIN
+   SET
+A> INSERT INTO booking (room_id, user_id, starts_at, ends_at, total_price)
+   VALUES (1, 1, '2027-03-01 10:00', '2027-03-01 12:00', 2000);
+   INSERT 0 1
+
+            [B] B вставляет пересекающуюся и ждёт: зафиксирует ли A свою?
+            B> BEGIN; SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
+               BEGIN
+               SET
+            B> INSERT INTO booking (room_id, user_id, starts_at, ends_at, total_price)
+               VALUES (1, 2, '2027-03-01 11:00', '2027-03-01 13:00', 2000);
+               ... ждёт: B (pid 6423) заблокирован сессией A, wait_event = Lock/transactionid
+
+[A] A фиксирует — B получает ошибку 23P01
+A> COMMIT;
+   COMMIT
+            B: ожидание закончилось
+               ERROR:  conflicting key value violates exclusion constraint "booking_no_overlap"
+               DETAIL:  Key (room_id, tstzrange(starts_at, ends_at, '[)'::text))=(1, ["2027-03-01 11:00:00+03","2027-03-01 13:00:00+03")) conflicts with existing key (room_id, tstzrange(starts_at, ends_at, '[)'::text))=(1, ["2027-03-01 10:00:00+03","2027-03-01 12:00:00+03")).
+               (SQLSTATE 23P01)
+
+            B> ROLLBACK;
+               ROLLBACK
+
+[check] пар пересекающихся броней
+> SELECT count(*) FROM double_bookings WHERE source = 'booking';
+    count 
+   -------
+        0
+   (1 row)
+
+Итог: аномалии нет, СУБД вернула ошибку 23P01
+
+====================================================================================================
+12_other_slot_for_update.sql — Гранулярность блокировки, подход 1: B бронирует ДРУГОЕ время той же комнаты и всё равно ждёт
+Уровень изоляции: READ COMMITTED
+====================================================================================================
+
+[A] A бронирует 10:00–12:00, транзакция ещё открыта
+A> BEGIN; SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
+   BEGIN
+   SET
+A> SELECT room_id FROM room WHERE room_id = 1 FOR UPDATE;
+    room_id 
+   ---------
+          1
+   (1 row)
+A> INSERT INTO booking_plain (room_id, user_id, starts_at, ends_at, total_price)
+   VALUES (1, 1, '2027-03-01 10:00', '2027-03-01 12:00', 2000);
+   INSERT 0 1
+
+            [B] B бронирует 18:00–20:00: конфликта нет, но комната заблокирована целиком
+            B> BEGIN; SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
+               BEGIN
+               SET
+            B> SELECT room_id FROM room WHERE room_id = 1 FOR UPDATE;
+               ... ждёт: B (pid 6444) заблокирован сессией A, wait_event = Lock/transactionid
+
+A> COMMIT;
+   COMMIT
+            B: ожидание закончилось
+                room_id 
+               ---------
+                      1
+               (1 row)
+
+            B> INSERT INTO booking_plain (room_id, user_id, starts_at, ends_at, total_price)
+               VALUES (1, 2, '2027-03-01 18:00', '2027-03-01 20:00', 2000);
+               INSERT 0 1
+            B> COMMIT;
+               COMMIT
+
+Итог: обе транзакции прошли; B ждал A
+
+====================================================================================================
+13_other_slot_exclude.sql — Гранулярность блокировки, подход 2: B бронирует ДРУГОЕ время той же комнаты и не ждёт
+Уровень изоляции: READ COMMITTED
+====================================================================================================
+
+[A] A бронирует 10:00–12:00, транзакция ещё открыта
+A> BEGIN; SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
+   BEGIN
+   SET
+A> INSERT INTO booking (room_id, user_id, starts_at, ends_at, total_price)
+   VALUES (1, 1, '2027-03-01 10:00', '2027-03-01 12:00', 2000);
+   INSERT 0 1
+
+            [B] B бронирует 18:00–20:00 и сразу фиксирует, не дожидаясь A
+            B> BEGIN; SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
+               BEGIN
+               SET
+            B> INSERT INTO booking (room_id, user_id, starts_at, ends_at, total_price)
+               VALUES (1, 2, '2027-03-01 18:00', '2027-03-01 20:00', 2000);
+               INSERT 0 1
+            B> COMMIT;
+               COMMIT
+
+A> COMMIT;
+   COMMIT
+
+Итог: обе транзакции прошли; B не ждал A
+
+====================================================================================================
+Сводка
+====================================================================================================
+OK   01_dirty_read                READ UNCOMMITTED  аномалии нет
+OK   01_dirty_read                READ COMMITTED    аномалии нет
+OK   02_non_repeatable_read       READ UNCOMMITTED  АНОМАЛИЯ: цена изменилась внутри одной транзакции
+OK   02_non_repeatable_read       READ COMMITTED    АНОМАЛИЯ: цена изменилась внутри одной транзакции
+OK   02_non_repeatable_read       REPEATABLE READ   аномалии нет
+OK   02_non_repeatable_read       SERIALIZABLE      аномалии нет
+OK   03_phantom_read              READ UNCOMMITTED  АНОМАЛИЯ: в выборке появилась новая строка
+OK   03_phantom_read              READ COMMITTED    АНОМАЛИЯ: в выборке появилась новая строка
+OK   03_phantom_read              REPEATABLE READ   аномалии нет
+OK   03_phantom_read              SERIALIZABLE      аномалии нет
+OK   04_lost_update               READ UNCOMMITTED  АНОМАЛИЯ: одно из двух изменений затёрто
+OK   04_lost_update               READ COMMITTED    АНОМАЛИЯ: одно из двух изменений затёрто
+OK   04_lost_update               REPEATABLE READ   аномалии нет, СУБД вернула ошибку 40001
+OK   04_lost_update               SERIALIZABLE      аномалии нет, СУБД вернула ошибку 40001
+OK   05_lost_update_fix           READ COMMITTED    аномалии нет
+OK   06_write_skew                READ UNCOMMITTED  АНОМАЛИЯ: двойная бронь
+OK   06_write_skew                READ COMMITTED    АНОМАЛИЯ: двойная бронь
+OK   06_write_skew                REPEATABLE READ   АНОМАЛИЯ: двойная бронь
+OK   06_write_skew                SERIALIZABLE      аномалии нет, СУБД вернула ошибку 40001
+OK   07_deadlock                  READ COMMITTED    СУБД вернула ошибку 40P01
+OK   08_deadlock_fix              READ COMMITTED    аномалии нет
+OK   09_for_update_wrong          READ COMMITTED    АНОМАЛИЯ: двойная бронь
+OK   10_for_update                READ COMMITTED    аномалии нет
+OK   10_for_update                REPEATABLE READ   АНОМАЛИЯ: B не увидел бронь A и вставил бы двойную
+OK   11_exclude                   READ COMMITTED    аномалии нет, СУБД вернула ошибку 23P01
+OK   12_other_slot_for_update     READ COMMITTED    обе транзакции прошли; B ждал A
+OK   13_other_slot_exclude        READ COMMITTED    обе транзакции прошли; B не ждал A
+
+сценариев: 27, не совпало с ожиданием: 0
