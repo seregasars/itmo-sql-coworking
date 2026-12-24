@@ -8,8 +8,9 @@
 | 1 | Требования, выбор СУБД, окружение | `lab-1` | `docs/requirements.md`, README (выбор СУБД, SQL vs NoSQL, smoke-тест), `docker-compose.yml`, `init.sql`, `queries/01_smoke.sql` |
 | 2 | ER-диаграмма и схема с ограничениями | `lab-2` | `docs/er.md`, `schema.sql`, `queries/02_constraints.sql`, README (ключи) |
 | 3–4 | SQL vs NoSQL; настройка окружения PostgreSQL | `lab-3-4` | `docs/sql-vs-nosql.md`, `queries/03_sql_vs_nosql.sql`, `scripts/check_env.sh`, `docs/logs/04_env.log` |
+| 5 | Транзакции и конкурентный доступ | `lab-5` | `docs/concurrency.md`, `queries/05_concurrency/`, `scripts/two_sessions.py`, `app/` |
 
-Ветки идут друг за другом: `lab-2` продолжает `lab-1`, `lab-3-4` — `lab-2`; `main` — актуальное состояние.
+Ветки идут друг за другом: `lab-2` продолжает `lab-1`, `lab-3-4` — `lab-2`, `lab-5` — `lab-3-4`; `main` — актуальное состояние.
 
 ## Структура репозитория
 
@@ -23,14 +24,18 @@
 ├── queries/
 │   ├── 01_smoke.sql        — smoke-запросы + негативный тест FK
 │   ├── 02_constraints.sql  — позитивные и негативные тесты всех ограничений
-│   └── 03_sql_vs_nosql.sql — одни и те же запросы в реляционной и документной модели
+│   ├── 03_sql_vs_nosql.sql — одни и те же запросы в реляционной и документной модели
+│   └── 05_concurrency/     — сценарии для двух сессий: аномалии, deadlock, двойная бронь
+├── app/                    — создание брони из приложения (Python) и нагрузочный тест
 ├── scripts/
 │   ├── check_env.sh        — проверка окружения: compose, healthy, схема, psql, Adminer
+│   ├── two_sessions.py     — проигрывает сценарии практики 5 в двух сессиях psql
 │   └── er_diagram.py       — генерирует docs/er.svg
 └── docs/
     ├── requirements.md     — анализ требований
     ├── er.md, er.svg       — ER-диаграмма (crow's foot) и как её читать
     ├── sql-vs-nosql.md     — подробное сравнение SQL и документной модели
+    ├── concurrency.md      — аномалии изоляции, deadlock, защита от двойной брони
     └── logs/               — логи выполнения скриптов
 ```
 
@@ -379,3 +384,18 @@ OK: окружение готово (БД coworking на порту 5432, Admine
 ```
 
 Если порт 5432 занят — `POSTGRES_PORT=5433` в `.env` и `docker compose up -d`.
+
+## Практика 5
+
+Аномалии изоляции, deadlock и защита от двойной брони воспроизведены в двух сессиях psql.
+Отчёт с шагами, логами и выводами — [docs/concurrency.md](docs/concurrency.md).
+
+```bash
+docker compose exec -T db psql -X -U app -d coworking < queries/05_concurrency/00_setup.sql
+python3 scripts/two_sessions.py     # 27 прогонов: сценарии × уровни изоляции
+uv run app/bench.py race            # 20 клиентов бронируют один слот
+uv run app/bench.py load            # FOR UPDATE против EXCLUDE под нагрузкой, около 5 минут
+```
+
+Опыты идут в отдельной базе `coworking_lab5`, основная не затрагивается. `bench.py` нужен
+[uv](https://docs.astral.sh/uv/) либо `pip install "psycopg[binary]"`.
