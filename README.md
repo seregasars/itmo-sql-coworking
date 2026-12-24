@@ -9,8 +9,9 @@
 | 2 | ER-диаграмма и схема с ограничениями | `lab-2` | `docs/er.md`, `schema.sql`, `queries/02_constraints.sql`, README (ключи) |
 | 3–4 | SQL vs NoSQL; настройка окружения PostgreSQL | `lab-3-4` | `docs/sql-vs-nosql.md`, `queries/03_sql_vs_nosql.sql`, `scripts/check_env.sh`, `docs/logs/04_env.log` |
 | 5 | Транзакции и конкурентный доступ | `lab-5` | `docs/concurrency.md`, `queries/05_concurrency/`, `scripts/two_sessions.py`, `app/` |
+| 6 | Индексы и EXPLAIN ANALYZE | `lab-6` | `docs/optimization.md`, `queries/06_optimization/` |
 
-Ветки идут друг за другом: `lab-2` продолжает `lab-1`, `lab-3-4` — `lab-2`, `lab-5` — `lab-3-4`; `main` — актуальное состояние.
+Ветки идут друг за другом: `lab-2` продолжает `lab-1`, `lab-3-4` — `lab-2`, `lab-5` — `lab-3-4`, `lab-6` — `lab-5`; `main` — актуальное состояние.
 
 ## Структура репозитория
 
@@ -25,7 +26,8 @@
 │   ├── 01_smoke.sql        — smoke-запросы + негативный тест FK
 │   ├── 02_constraints.sql  — позитивные и негативные тесты всех ограничений
 │   ├── 03_sql_vs_nosql.sql — одни и те же запросы в реляционной и документной модели
-│   └── 05_concurrency/     — сценарии для двух сессий: аномалии, deadlock, двойная бронь
+│   ├── 05_concurrency/     — сценарии для двух сессий: аномалии, deadlock, двойная бронь
+│   └── 06_optimization/    — 1 млн броней, сравнение индексов, партиционирование
 ├── app/                    — создание брони из приложения (Python) и нагрузочный тест
 ├── scripts/
 │   ├── check_env.sh        — проверка окружения: compose, healthy, схема, psql, Adminer
@@ -36,6 +38,7 @@
     ├── er.md, er.svg       — ER-диаграмма (crow's foot) и как её читать
     ├── sql-vs-nosql.md     — подробное сравнение SQL и документной модели
     ├── concurrency.md      — аномалии изоляции, deadlock, защита от двойной брони
+    ├── optimization.md     — замеры до/после, выбор индекса, партиции
     └── logs/               — логи выполнения скриптов
 ```
 
@@ -399,3 +402,16 @@ uv run app/bench.py load            # FOR UPDATE против EXCLUDE под н�
 
 Опыты идут в отдельной базе `coworking_lab5`, основная не затрагивается. `bench.py` нужен
 [uv](https://docs.astral.sh/uv/) либо `pip install "psycopg[binary]"`.
+
+## Практика 6
+
+Миллион броней, три медленных запроса, сравнение шести индексов и партиционирование по месяцам.
+Отчёт с замерами и планами — [docs/optimization.md](docs/optimization.md).
+
+```bash
+docker compose exec -T db psql -X -U app -d coworking         < queries/06_optimization/01_generate.sql
+docker compose exec -T db psql -X -a -U app -d coworking_lab6 < queries/06_optimization/02_indexes.sql
+docker compose exec -T db psql -X -a -U app -d coworking_lab6 < queries/06_optimization/03_partitioning.sql
+```
+
+Все три скрипта вместе выполняются меньше минуты, опыты идут в отдельной базе `coworking_lab6`.
